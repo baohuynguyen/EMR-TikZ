@@ -1,0 +1,30 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+% Averaged buck converter, inner current loop and outer voltage loop.
+\begin{emrpicture}[gap=18mm]
+  \EMRsource (dc) {DC};
+  \EMRconversion (ch) [right=of dc] {Chopper};
+  \EMRaccumulation (L) [right=of ch] {Inductor};
+  \EMRaccumulation (C) [right=of L] {Capacitor};
+  \EMRsource (load) [right=of C] {Load};
+  \EMRpower[back pos=.7,tap=ud,tap pos=.8,pos=.4]{dc}{ch}{$u_d$}{$i_d$};
+  \EMRpower{ch}{L}{$u_h$}{$i_L$};
+  \EMRpower[tap=il,tap pos=.22,pos=.68,back pos=.32]{L}{C}{$i_L$}{$u_C$};
+  \EMRpower[tap=uc,tap pos=.22,pos=.66,back pos=.34]{C}{load}{$u_C$}{$i_o$};
+
+  \EMRinversion (inv) [below=of ch];
+  \EMRcontroller (ci) [below=of L];
+  \EMRcontroller (cv) [below=of C];
+  \EMRtuning[label=left]{inv-top}{ch-bottom}{$d$};
+  \EMRsignal[label=below]{ci-left}{inv-right}{$u_{h,\mathrm{ref}}$};
+  \EMRsignal[label=below]{cv-left}{ci-right}{$i_{L,\mathrm{ref}}$};
+  \coordinate (ref) at (load |- cv-right);
+  \EMRsignal[label=below]{ref}{cv-right}{$u_{C,\mathrm{ref}}$};
+  \EMRsensor{il}; \EMRsensor{uc}; \EMRsensor{ud};
+  \EMRsignal[via={|-},pos=.28,label=right]{il}{ci-right}{$i_L$};
+  \EMRsignal[via={|-},pos=.28,label=right]{uc}{cv-right}{$u_C$};
+  \EMRsignal[via={|-},pos=.28,label=left]{ud}{inv-left}{$u_d$};
+\end{emrpicture}
+\end{document}

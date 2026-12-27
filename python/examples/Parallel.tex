@@ -1,0 +1,13 @@
+\begin{emrauto}[a=9mm,spacing=small]
+  \EMRsource (dc) {DC};
+  \EMRcoupling[branches=2] (bus);
+  \EMRconversion (a) {Chopper A};
+  \EMRconversion (b) {Chopper B};
+  \EMRsource (one) {Load A};
+  \EMRsource (two) {Load B};
+  \EMRpower{dc}{bus}{$u_b$}{$i_b$};
+  \EMRpower{bus-1}{a}{$u_b$}{$i_1$};
+  \EMRpower{bus-2}{b}{$u_b$}{$i_2$};
+  \EMRpower{a}{one}{$u_1$}{$i_A$};
+  \EMRpower{b}{two}{$u_2$}{$i_B$};
+\end{emrauto}

@@ -1,0 +1,30 @@
+% Editable EMR picture. Load emr.sty in the main document.
+\begin{emrpicture}[a=8mm]
+ % Elements
+ \EMRsource (dc) at (0mm,0mm) {DC};
+ \EMRconversion[span=2.06250] (ch) at (24mm,0mm) {Chopper};
+ \EMRaccumulation[span=1.81250] (L) at (42mm,0mm) {Inductor};
+ \EMRaccumulation[span=1.81250] (C) at (58mm,0mm) {Capacitor};
+ \EMRsource (load) at (80mm,0mm) {Load};
+ \EMRinversion (inv) at (24mm,-16mm);
+ \EMRcontroller (ci) at (42mm,-16mm);
+ \EMRcontroller (cv) at (58mm,-16mm);
+ \EMRstrategy (ems) at (58mm,-32mm) {Strategy};
+ % Power pairs
+ \EMRpower[pos=.3,tap pos=0.75,tap=ud]{dc}{ch}{$u_d$}{$i_d$};
+ \EMRpower{ch}{L}{$u_h$}{$i_L$};
+ \EMRpower[pos=.7,tap pos=0.25,tap=il]{L}{C}{$i_L$}{$u_C$};
+ \EMRpower[pos=.7,tap pos=0.25,tap=uc]{C}{load}{$u_C$}{$i_o$};
+ % Sensors
+ \EMRsensor{ud};
+ \EMRsensor{il};
+ \EMRsensor{uc};
+ % Signals and references
+ \EMRtuning[label=right]{inv-top}{ch-bottom}{$d$};
+ \EMRsignal[label=below]{ci-left}{inv-right}{$u_{h,\mathrm {ref}}$};
+ \EMRsignal[label=below]{cv-left}{ci-right}{$i_{L,\mathrm {ref}}$};
+ \EMRcriterion[label=below,pos=.75,via={-- (80mm,0mm |- ems-right) |-}]{ems-right}{cv-right}{$u_{C,\mathrm {ref}}$};
+ \EMRsignal[label=left,pos=.25,via={|-}]{ud}{inv-left}{$u_d$};
+ \EMRsignal[label=right,pos=.25,via={|-}]{il}{ci-right}{$i_L$};
+ \EMRsignal[label=right,pos=.25,via={|-}]{uc}{cv-right}{$u_C$};
+\end{emrpicture}

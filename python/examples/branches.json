@@ -1,0 +1,19 @@
+{
+  "unit": 9,
+  "spacing": "small",
+  "blocks": {
+    "dc": {"type": "source", "label": "DC"},
+    "bus": {"type": "coupling", "branches": 2},
+    "a": {"type": "conversion", "label": "Chopper A"},
+    "b": {"type": "conversion", "label": "Chopper B"},
+    "one": {"type": "source", "label": "Load A"},
+    "two": {"type": "source", "label": "Load B"}
+  },
+  "power": [
+    {"from": "dc", "to": "bus", "action": "$u_b$", "reaction": "$i_b$"},
+    {"from": "bus:1", "to": "a", "action": "$u_b$", "reaction": "$i_1$"},
+    {"from": "bus:2", "to": "b", "action": "$u_b$", "reaction": "$i_2$"},
+    {"from": "a", "to": "one", "action": "$u_1$", "reaction": "$i_A$"},
+    {"from": "b", "to": "two", "action": "$u_2$", "reaction": "$i_B$"}
+  ]
+}

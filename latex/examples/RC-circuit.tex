@@ -1,0 +1,15 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+\begin{emrpicture}[gap=14mm]
+  \EMRsource (src) {DC};
+  \EMRconversion[span=2.4] (r) [right=of src] {Resistor};
+  \EMRaccumulation[span=2.4] (cap) [right=of r] {Capacitor};
+  \EMRsource (load) [right=of cap] {Load};
+
+  \EMRpower{src}{r}{$u_s$}{$i_R$};
+  \EMRpower{r}{cap}{$i_R$}{$u_C$};
+  \EMRpower{cap}{load}{$u_C$}{$i_o$};
+\end{emrpicture}
+\end{document}

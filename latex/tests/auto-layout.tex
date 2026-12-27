@@ -1,0 +1,34 @@
+% Compile from the latex directory with LuaLaTeX.
+\documentclass[a4paper]{article}
+\usepackage[margin=15mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,emr}
+\pagestyle{empty}
+\begin{document}
+\centering
+\input{auto/Buck.tex}\par\bigskip
+\input{auto/Parallel.tex}\par\bigskip
+\input{auto/ManualOffsets.tex}\par
+\directlua{dofile("tests/auto-layout.lua")}
+\newpage
+\input{auto/BuckInline.tex}\par\bigskip
+% Reuse identifiers, mix modes, and verify unexpanded labels and reverse taps.
+\newcommand{\refval}[1]{#1_{\mathrm{ref}}}
+\begin{emrauto}[a=8mm,gap=25mm]
+  \EMRsource (dc) {DC};
+  \EMRaccumulation[model,eq={(1,2)}] (L) {Inductor};
+  \EMRsource[model] (load) {Load};
+  \EMRpower[back tap=il]{dc}{L}{$u_d$}{$i_L$};
+  \EMRpower{L}{load}{$i_L$}{$u_o$};
+  \EMRsensor[rotate=0]{il};
+  \EMRcontroller (ci) [inverse of=L];
+  \EMRinversion (inv) [under=dc,yshift=-5mm];
+  \EMRsignal{ci-left}{inv-right}{$\refval{u}$};
+  \EMRsignal[optional,label=left]{il}{ci-left}{$i_L$};
+\end{emrauto}\par\bigskip
+\begin{emrpicture}
+  \EMRsource (dc) {DC};
+  \EMRaccumulation (L) [right=20mm of dc];
+  \EMRpower{dc}{L}{$u$}{$i$};
+\end{emrpicture}
+\end{document}

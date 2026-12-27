@@ -1,0 +1,13 @@
+\begin{emrauto}[a=8mm,spacing=medium]
+  \EMRsource[width=22mm] (bat) at (0,0) {Battery};
+  \EMRtransducer (drive) {Drive};
+  \EMRconversion (gear) [xshift=4mm] {Gearbox};
+  \EMRsource (load) {Load};
+  \EMRinversion[width=10mm] (inv) [inverse of=gear,xshift=-2mm];
+  \EMRstrategy[width=29mm] (strategy) [under=inv] {Supervisor};
+  \EMRpower{bat}{drive}{$u_b$}{$i_b$};
+  \EMRpower{drive}{gear}{$T_m$}{$\Omega_m$};
+  \EMRpower{gear}{load}{$T_g$}{$\Omega_g$};
+  \EMRtuning{inv-left}{drive-bottom}{$T_{m,\mathrm{ref}}$};
+  \EMRcriterion{strategy-top}{inv-bottom}{$T_{g,\mathrm{ref}}$};
+\end{emrauto}

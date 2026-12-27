@@ -1,0 +1,33 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+\begin{emrpicture}[a=8mm]
+% Block positions in millimetres
+\EMRsource (dc) at (0mm,0mm) {DC};
+\EMRconversion[span=2.0625] (ch) at (24mm,0mm) {Chopper};
+\EMRaccumulation[span=1.8125] (L) at (42mm,0mm) {Inductor};
+\EMRaccumulation[span=1.8125] (C) at (58mm,0mm) {Capacitor};
+\EMRsource (load) at (80mm,0mm) {Load};
+\EMRinversion (inv) at (24mm,-16mm);
+\EMRcontroller (ci) at (42mm,-16mm);
+\EMRcontroller (cv) at (58mm,-16mm);
+\EMRstrategy (ems) at (58mm,-32mm) {Strategy};
+% Power pairs
+\EMRpower[tap=ud,tap pos=0.75,pos=.3]{dc}{ch}{$u_d$}{$i_d$};
+\EMRpower{ch}{L}{$u_h$}{$i_L$};
+\EMRpower[tap=il,tap pos=0.25,pos=.7]{L}{C}{$i_L$}{$u_C$};
+\EMRpower[tap=uc,tap pos=0.25,pos=.7]{C}{load}{$u_C$}{$i_o$};
+% Measurements and control signals
+\EMRsensor{ud};
+\EMRsensor{il};
+\EMRsensor{uc};
+\EMRtuning[label=right]{inv-top}{ch-bottom}{$d$};
+\EMRsignal[label=below]{ci-left}{inv-right}{$u_{h,\mathrm{ref}}$};
+\EMRsignal[label=below]{cv-left}{ci-right}{$i_{L,\mathrm{ref}}$};
+\EMRcriterion[via={-- (80mm,0mm |- ems-right) |-},pos=.75,label=below]{ems-right}{cv-right}{$u_{C,\mathrm{ref}}$};
+\EMRsignal[via={|-},pos=.25,label=left]{ud}{inv-left}{$u_d$};
+\EMRsignal[via={|-},pos=.25,label=right]{il}{ci-right}{$i_L$};
+\EMRsignal[via={|-},pos=.25,label=right]{uc}{cv-right}{$u_C$};
+\end{emrpicture}
+\end{document}

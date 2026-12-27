@@ -1,0 +1,29 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+% Voltage-fed DC motor, armature current control with EMF estimation.
+\begin{emrpicture}[gap=19mm]
+  \EMRsource (bat) {Bat.};
+  \EMRconversion[eq={(1)}] (ch) [right=of bat] {Chopper};
+  \EMRaccumulation[eq={(2)}] (arm) [right=of ch] {Armature};
+  \EMRtransducer[eq={(3)}] (mot) [right=of arm] {DC machine};
+  \EMRsource (env) [right=of mot] {Shaft};
+  \EMRpower[tap=u,tap pos=.77,pos=.33,back pos=.67]{bat}{ch}{$u_b$}{$i_b$};
+  \EMRpower{ch}{arm}{$u_a$}{$i_a$};
+  \EMRpower[tap=i,tap pos=.23,pos=.7,back pos=.3]{arm}{mot}{$i_a$}{$e$};
+  \EMRpower[back tap=w,back tap pos=.75,back pos=.35]{mot}{env}{$T_m$}{$\Omega$};
+  \EMRtransducer[model,eq={(4)}] (obs) [below=12mm of mot];
+  \EMRcontroller (pi) [below=29mm of arm];
+  \EMRinversion (inv) [below=29mm of ch];
+  \EMRsensor{u}; \EMRsensor{i}; \EMRsensor{w};
+  \EMRsignal[via={|-},pos=.25,label=left]{u}{inv-left}{$u_b$};
+  \EMRsignal[via={|-},pos=.25,label=right]{w}{obs-right}{$\Omega$};
+  \EMRsignal[via={-|},pos=.24]{obs-left}{pi-top}{$\hat e$};
+  \coordinate (ref) at (env |- pi-right);
+  \EMRsignal[label=below]{ref}{pi-right}{$i_{a,\mathrm{ref}}$};
+  \EMRsignal[via={|-},pos=.15,label=right]{i}{pi-right}{$i_a$};
+  \EMRsignal[label=below]{pi-left}{inv-right}{$u_{a,\mathrm{ref}}$};
+  \EMRtuning[label=left]{inv-top}{ch-bottom}{$m$};
+\end{emrpicture}
+\end{document}

@@ -1,0 +1,129 @@
+\documentclass{article}
+\usepackage{emr}
+% Check the actual layer when TikZ applies each drawing style.
+\makeatletter
+\newcommand{\checklayer}[1]{%
+  \def\expectedlayer{#1}%
+  \ifx\pgfonlayer@name\expectedlayer\else
+    \errmessage{Expected #1, got \pgfonlayer@name}%
+  \fi}
+\tikzset{
+  emr/plant/.append code={\checklayer{emr-elements}},
+  emr/source/.append code={\checklayer{emr-elements}},
+  emr/control/.append code={\checklayer{emr-elements}},
+  emr/power/.append code={\checklayer{main}},
+  emr/signal/.append code={\checklayer{main}}}
+\pgfdeclarelayer{underlay}
+\pgfsetlayers{underlay,main}
+\newcommand{\checkorder}[1]{%
+  \def\expectedorder{#1}%
+  \ifx\pgf@layerlist\expectedorder\else
+    \errmessage{Unexpected layer order \pgf@layerlist}%
+  \fi}
+\makeatother
+% Verify port coordinates in TeX dimensions, independently of PDF rendering.
+\newcommand{\checkport}[4]{%
+  \pgfextractx{\dimen0}{\pgfpointdiff{\pgfpointanchor{#1}{center}}{\pgfpointanchor{#2}{center}}}%
+  \pgfextracty{\dimen2}{\pgfpointdiff{\pgfpointanchor{#1}{center}}{\pgfpointanchor{#2}{center}}}%
+  \advance\dimen0 by -\dimexpr#3\relax
+  \advance\dimen2 by -\dimexpr#4\relax
+  \ifdim\dimexpr\ifdim\dimen0<0pt -\fi\dimen0\relax>.02pt \errmessage{X error #1 to #2}\fi
+  \ifdim\dimexpr\ifdim\dimen2<0pt -\fi\dimen2\relax>.02pt \errmessage{Y error #1 to #2}\fi}
+\begin{document}
+\EMRset{a=8mm,gap=15mm}
+\begin{emrpicture}[a=10mm,b=.8pt,c=9pt]
+  \checkorder{underlay,main,emr-elements}
+  \EMRsource (src) {DC};
+  \EMRaccumulation (ind) [right=of src];
+  \EMRtransducer (mot) [right=of ind];
+  \EMRpower[tap=measure,tap pos=.3]{src}{ind}{$u$}{$i$};
+  \EMRpower{ind}{mot}{$i$}{$e$};
+  \EMRcontroller (ctrl) [below=of ind];
+  \EMRcoupling[branches=3] (bus) [below=of mot];
+  \checkport{src}{src-rt}{8.66025mm}{2.5mm}
+  \checkport{src}{ind}{27.5mm}{0pt}
+  \checkport{ind-lb}{ind-rt}{5mm}{5mm}
+  \checkport{mot}{mot-lb}{-4.33013mm}{-2.5mm}
+  \checkport{ctrl}{ctrl-left}{-4.375mm}{-2.5mm}
+  \checkport{ctrl}{ctrl-lm}{-3.75mm}{0pt}
+  \checkport{bus-1}{bus-2}{6.66667mm}{-6.66667mm}
+  \checkport{bus-1}{bus-3}{0pt}{-13.33333mm}
+  \checkport{bus-1-rb}{bus-2-rt}{0pt}{-1.66667mm}
+  \checkport{src-rt}{measure}{4.901925mm}{0pt}
+  % Signal paths must leave the ellipse at its boundary, including after rotation.
+  \EMRsensor[execute at begin node={\checklayer{emr-elements}}]{measure};
+  \EMRsignal[via={|-},tap=exitV,tap pos=0,style=emr/optional]{measure}{ctrl-left}{};
+  \checkport{measure}{exitV}{0pt}{-2.5mm}
+  % Repeated inputs fill each side from the bottom, across link styles.
+  \EMRsignal[tap=first,tap pos=1]{bus-1}{ctrl-right}{};
+  \EMRcriterion[tap=second,tap pos=1]{bus-2}{ctrl-right}{};
+  \EMRsignal[tap=third,tap pos=1]{bus-3}{ctrl-right}{};
+  \checkport{ctrl}{first}{3.125mm}{-2.5mm}
+  \checkport{ctrl}{second}{3.75mm}{0pt}
+  \checkport{ctrl}{third}{4.375mm}{2.5mm}
+  \EMRsignal[tap=other,tap pos=1]{src}{ctrl-left}{};
+  \checkport{ctrl-lm}{other}{0pt}{0pt}
+  \EMRtuning[tap=duty]{ctrl-top}{ind-bottom}{};
+  \EMRsensor[rotate=90]{duty};
+  \coordinate (target) at ([xshift=10mm]duty.center);
+  \EMRsignal[tap=exitH,tap pos=0]{duty}{target}{};
+  \checkport{duty}{exitH}{2.5mm}{0pt}
+\end{emrpicture}
+\checkorder{underlay,main}
+\par\noindent
+\begin{emrpicture}
+  \EMRconversion (x) at (0,0);
+  \checkport{x-lb}{x-rt}{8mm}{4mm}
+  \EMRinversion (ctrl) [below=of x];
+  \EMRsignal[tap=reset,tap pos=1]{x}{ctrl-right}{};
+  \checkport{ctrl-rb}{reset}{0pt}{0pt}
+  \EMRsignal{x}{ctrl-lb}{};
+  \EMRsignal[tap=next,tap pos=1]{x}{ctrl-left}{};
+  \checkport{ctrl-lm}{next}{0pt}{0pt}
+  \EMRinvcoupling (split) [left=of ctrl];
+  \EMRsignal[tap=visible,tap pos=1]{ctrl-left}{split-1-right}{};
+  \checkport{split-1-rm}{visible}{0pt}{0pt}
+\end{emrpicture}
+\par\noindent
+\begin{emrpicture}[a=10mm,gap=12mm]
+  % Absolute dimensions override the corresponding scaled default.
+  \EMRsource[width=24mm,height=8mm] (s) at (0,0) [xshift=2mm] {DC};
+  \coordinate (origin) at (0,0);
+  \checkport{origin}{s}{2mm}{0pt}
+  \EMRaccumulation[scale=1.5,width=6mm] (l) [right=of s,yshift=3mm];
+  \EMRconversion (q) [right=8mm of l];
+  \checkport{s}{s-rt}{10.3923mm}{2mm}
+  \coordinate (swedge) at (s.west);
+  \coordinate (seedge) at (s.east);
+  \checkport{swedge}{seedge}{24mm}{0pt}
+  \checkport{s}{l}{27mm}{3mm}
+  \checkport{l}{l-rt}{3mm}{3.75mm}
+  \checkport{l}{q}{16mm}{0pt}
+  \checkport{q-lb}{q-rt}{10mm}{5mm}
+  \EMRcontroller[width=16mm,height=12mm] (c) [below=10mm of l];
+  \checkport{c}{c-left}{-7mm}{-3mm}
+  \EMRsignal[tap=first,tap pos=1]{q}{c-right}{};
+  \EMRsignal[tap=second,tap pos=1]{q}{c-right}{};
+  \checkport{c}{first}{5mm}{-3mm}
+  \checkport{c}{second}{6mm}{0pt}
+  \EMRpower{s}{l}{}{};
+  \EMRpower{l}{q}{}{};
+\end{emrpicture}
+\par\noindent
+\begin{emrpicture}[a=9mm]
+  \EMRcoupling[width=20mm,height=25mm,branches=3] (bus) at (0,0);
+  \checkport{bus-1}{bus-2}{8mm}{-7.14286mm}
+  \checkport{bus-1-top-left}{bus-1-top-right}{6mm}{0pt}
+  \EMRinvswitch[width=30mm,height=24mm,branches=3] (sw) [right=of bus];
+  \checkport{sw-1}{sw-2}{-3.33333mm}{-8mm}
+  \checkport{sw-1}{sw-top}{0pt}{4mm}
+  \EMRtransducer[width=12mm,height=8mm] (m) [below=of bus];
+  \checkport{m}{m-rt}{5.19615mm}{2mm}
+  \EMRpower[turn up]{m}{bus-3}{}{};
+  \EMRadaptation[width=12mm,height=8mm] (adapt) [below=of sw];
+  \checkport{adapt}{adapt-rt}{5.25mm}{2mm}
+  \EMRinvadaptation[direction=left] (iadapt) [below=of adapt];
+  \EMRsignal[tap=adaptin,tap pos=1]{adapt-right}{iadapt-right}{};
+  \checkport{iadapt-rb}{adaptin}{0pt}{0pt}
+\end{emrpicture}
+\end{document}

@@ -1,0 +1,21 @@
+{
+  "unit": 8,
+  "spacing": "medium",
+  "blocks": {
+    "bat": {"type": "source", "label": "Battery", "width": 22, "at": [0, 0]},
+    "drive": {"type": "transducer", "label": "Drive"},
+    "gear": {"type": "conversion", "label": "Gearbox", "shift": [4, 0]},
+    "load": {"type": "source", "label": "Load"},
+    "inv": {"type": "inversion", "under": "gear", "width": 10, "shift": [-2, 0]},
+    "strategy": {"type": "strategy", "under": "inv", "label": "Supervisor", "width": 29}
+  },
+  "power": [
+    {"from": "bat", "to": "drive", "action": "$u_b$", "reaction": "$i_b$"},
+    {"from": "drive", "to": "gear", "action": "$T_m$", "reaction": "$\\Omega_m$"},
+    {"from": "gear", "to": "load", "action": "$T_g$", "reaction": "$\\Omega_g$"}
+  ],
+  "signals": [
+    {"from": "inv.left", "to": "drive.bottom", "kind": "tuning", "label": "$T_{m,\\mathrm{ref}}$"},
+    {"from": "strategy.top", "to": "inv.bottom", "kind": "criterion", "label": "$T_{g,\\mathrm{ref}}$"}
+  ]
+}

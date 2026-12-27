@@ -1,0 +1,16 @@
+% Editable EMR picture. Load emr.sty in the main document.
+\begin{emrpicture}[a=9mm]
+ % Elements
+ \EMRsource (dc) at (0mm,0mm) {DC};
+ \EMRcoupling[branches=2] (bus) at (28.5mm,-3mm);
+ \EMRconversion (a) at (59.3mm,10.5mm) {Chopper A};
+ \EMRconversion (b) at (59.3mm,-10.5mm) {Chopper B};
+ \EMRsource (one) at (84.8mm,10.5mm) {Load A};
+ \EMRsource (two) at (84.8mm,-10.5mm) {Load B};
+ % Power pairs
+ \EMRpower{dc}{bus}{$u_b$}{$i_b$};
+ \EMRpower[fan=true]{bus-1}{a}{$u_b$}{$i_1$};
+ \EMRpower[fan=true]{bus-2}{b}{$u_b$}{$i_2$};
+ \EMRpower{a}{one}{$u_1$}{$i_A$};
+ \EMRpower{b}{two}{$u_2$}{$i_B$};
+\end{emrpicture}

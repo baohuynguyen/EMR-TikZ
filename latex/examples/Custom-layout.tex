@@ -1,0 +1,26 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+% Mix absolute placement, relative placement and local adjustments.
+\begin{emrpicture}[a=9mm,gap=18mm,c=10pt]
+  \EMRsource[width=24mm] (dc) at (0,0) {DC};
+  \EMRconversion[width=11mm] (ch) [right=of dc] {Chopper};
+  \EMRaccumulation[width=5mm] (L) [right=22mm of ch] {Inductor};
+  \EMRsource[width=22mm] (load) [right=of L] {Load};
+  \EMRpower[tap=ud,tap pos=.66,pos=.28]{dc}{ch}{$u_d$}{$i_d$};
+  \EMRpower{ch}{L}{$u_h$}{$i_L$};
+  \EMRpower[tap=il,tap pos=.28,pos=.74]{L}{load}{$i_L$}{$u_o$};
+  % Enlarged controller and a narrower inversion, with aligned lower ports.
+  \EMRcontroller[scale=1.3] (ci) [below=22mm of L];
+  \EMRinversion[width=8mm,height=11.7mm] (inv)
+    [at={(ch |- ci)},xshift=1mm];
+  \EMRsensor{ud}; \EMRsensor{il};
+  \coordinate (ref) at (load |- ci-right);
+  \EMRsignal[label=below]{ref}{ci-right}{$i_{L,\mathrm{ref}}$};
+  \EMRsignal[via={|-},label=right,pos=.28]{il}{ci-right}{$i_L$};
+  \EMRsignal[label=below]{ci-left}{inv-right}{$u_{h,\mathrm{ref}}$};
+  \EMRsignal[via={|-},label=left,pos=.28]{ud}{inv-left}{$u_d$};
+  \EMRtuning[via={-|},label=left,pos=.65]{inv-top}{ch-bottom}{$d$};
+\end{emrpicture}
+\end{document}

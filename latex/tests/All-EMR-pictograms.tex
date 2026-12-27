@@ -1,0 +1,61 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+\begin{emrpicture}[a=8mm,b=1pt,c=10pt]
+  \tikzset{entry/.style={font=\ttfamily\small\mdseries,anchor=west},
+           head/.style={font=\sffamily\bfseries,text=blue!35!black}}
+  \node[head] at (0,1.15) {Power};
+  \node[head] at (3,1.15) {Model};
+  \node[head] at (6,1.15) {Control};
+  \node[head,anchor=west] at (8,1.15) {Commands};
+  \foreach \y/\p/\q in {0/source/strategy,-1.55/accumulation/controller,
+    -3.1/conversion/inversion,-4.65/transducer/inversion,
+    -6.65/coupling/invcoupling,-9/multicoupling/invcoupling,
+    -11.75/switch/invswitch,-14/amplifier/invamplifier}{
+    \draw[black!18] (-1.45,\y-.75) ++(9.45,0) -- ++(4.5,0);
+    \node[entry] at (8,\y+.22) {{$\backslash$}EMR\p};
+    \node[entry,text=emrBlue] at (8,\y-.22) {{$\backslash$}EMR\q};
+  }
+  \EMRsource (a) at (0,0) {Src.};
+  \EMRsource[model] (am) at (3,0) {Src.};
+  \EMRstrategy (ac) at (6,0);
+  \EMRaccumulation (b) at (0,-1.55);
+  \EMRaccumulation[model] (bm) at (3,-1.55);
+  \EMRcontroller (bc) at (6,-1.55);
+  \EMRconversion (c) at (0,-3.1);
+  \EMRconversion[model] (cm) at (3,-3.1);
+  \EMRinversion (cc) at (6,-3.1);
+  \EMRtransducer (d) at (0,-4.65);
+  \EMRtransducer[model] (dm) at (3,-4.65);
+  \EMRinversion (dc) at (6,-4.65);
+  \EMRcoupling (e) at (0,-6.65);
+  \EMRcoupling[model] (em) at (3,-6.65);
+  \EMRinvcoupling (ec) at (6,-6.65);
+  \EMRmulticoupling[branches=3] (f) at (0,-9);
+  \EMRmulticoupling[model,branches=3] (fm) at (3,-9);
+  \EMRinvcoupling[branches=3] (fc) at (6,-9);
+  \EMRswitch[branches=4] (g) at (0,-11.75);
+  \EMRswitch[branches=4,model] (gm) at (3,-11.75);
+  \EMRinvswitch[branches=4] (gc) at (6,-11.75);
+  \EMRamplifier (h) at (0,-14);
+  \EMRamplifier[model,direction=left] (hm) at (3,-14);
+  \EMRinvamplifier (hc) at (6,-14);
+  \draw[black!25] (-1.25,-14.78) -- (12.5,-14.78);
+  \EMRsource (s) at (0,-16.3) {DC};
+  \EMRconversion (t) at (3,-16.3);
+  \EMRpower[tap=sense,tap pos=.24,pos=.67]{s}{t}{$u$}{$i$};
+  \EMRsensor{sense};
+  \EMRinversion (inv) at (3,-18.3);
+  \EMRsignal[via={|-},style=emr/optional,pos=.32,label=left]{sense}{inv-left}{$u$};
+  \EMRtuning[label=right]{inv-top}{t-bottom}{$m$};
+  \EMRstrategy (st) at (6,-18.3);
+  \EMRcriterion{st-left}{inv-right}{$k$};
+  \EMRaccumulation[eq={(1)},span=3.2] (z) at (6,-16.85) {Inductor};
+  \node[entry] at (8,-16) {{$\backslash$}EMRpower};
+  \node[entry] at (8,-16.6) {{$\backslash$}EMRsensor};
+  \node[entry] at (8,-17.2) {{$\backslash$}EMRsignal};
+  \node[entry,text=emrRed] at (8,-17.8) {{$\backslash$}EMRtuning};
+  \node[entry,text=emrBlue] at (8,-18.4) {{$\backslash$}EMRcriterion};
+\end{emrpicture}
+\end{document}

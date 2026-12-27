@@ -1,0 +1,345 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+% B.-H. Nguyen, doctoral dissertation, Figure 3.28, printed page 105.
+% The coordinate grid follows the layout of the original landscape figure.
+% Use the toolbox for the symbols, paired power links, sensors and signals.
+\begin{emrpicture}[a=7mm,b=.85pt,c=9pt]
+\begin{scope}[x=.175mm,y=-.175mm]
+  \tikzset{junction/.style={circle,fill=black,inner sep=0pt,minimum size=3.5pt},
+    emr/text/.append style={inner sep=2.2pt},
+    emr/link text/.append style={inner sep=1.4pt,font=\fontsize{7.7pt}{9pt}\selectfont},
+    wire/.style={emr/signal,arrows=-},note/.style={emr/link text,align=left}}
+  % Hardware platform: battery emulator, SC subsystem, induction drive,
+  % and DC machine with traction emulator.
+  \EMRsource (sb) at (284,554) {SCs bat.};
+  \EMRaccumulation[span=1.2] (lb) at (421,554) {Inductor\\bat. emu.};
+  \EMRconversion[span=1.5] (cb) at (510,554) {Chopper\\bat. emu.};
+  \EMRaccumulation[span=1.2] (vb) at (608,554) {Capacitor\\bat. emu.};
+  \EMRcoupling (bus) at (987,567.33);
+  \EMRsource (ss) at (705,662) {SCs};
+  \EMRaccumulation[span=1.1] (ls) at (822,662) {Inductor};
+  \EMRconversion[span=1.5] (cs) at (906,662) {Chopper};
+  \EMRconversion[span=1.5] (inv) at (1127,554) {Inverter};
+  \EMRconversion[span=1.4] (dq) at (1214,554) {abc2dq};
+  \EMRaccumulation[span=1.2] (la) at (1290,554) {IM\\armature};
+  \EMRmulticoupling (im) at (1474,567.33);
+  \EMRgroup[above,align=center]{1446,502}{1502,502}{IM\\conv.};
+  \EMRaccumulation[span=1.1] (flux) at (1403,633) {Flux};
+  \EMRaccumulation[span=1.1] (shaft) at (1619,554) {Shaft};
+  \EMRtransducer[span=1.4] (dcm) at (1700,554) {DCM\\conv.};
+  \EMRaccumulation[span=1.1] (ld) at (1794,554) {DCM\\armature};
+  \EMRconversion[span=1.5] (cd) at (1890,554) {Chopper\\DCM};
+  \EMRaccumulation[span=1.2] (vt) at (1986,554) {DC cap.\\trac. emu};
+  \EMRconversion[span=1.5] (ct) at (2082,554) {Chopper\\trac. emu.};
+  \EMRaccumulation[span=1.2] (lt) at (2182,554) {Inductor\\trac. emu.};
+  \EMRsource (st) at (2296,554) {SCs trac.};
+
+  \EMRpower[tap=usb,tap pos=.72,back tap=isb,back tap pos=.48,pos=.22,back pos=.78]
+    {sb}{lb}{$u_{\mathrm{SC\,bat}}$}{$i_{\mathrm{SC\,bat}}$};
+  \EMRpower{lb}{cb}{$i_{\mathrm{SC\,bat}}$}{$u_{\mathrm{ch\,bat}}$};
+  \EMRpower{cb}{vb}{$i_{\mathrm{ch\,bat}}$}{$u_{\mathrm{bat\,HIL}}$};
+  \EMRpower[tap=ub,tap pos=.085,pos=.22,back pos=.76]
+    {vb}{bus}{$u_{\mathrm{bat\,HIL}}$}{$i_{\mathrm{bat\,HIL}}$};
+  \EMRpower[tap=us,tap pos=.58,back tap=is,back tap pos=.77,pos=.18,back pos=.26]
+    {ss}{ls}{$u_{\mathrm{SC}}$}{$i_{\mathrm{SC}}$};
+  \EMRpower{ls}{cs}{$i_{\mathrm{SC}}$}{$u_{\mathrm{ch\,sc}}$};
+  \EMRpower[turn up,pos=.53,back pos=.55]{cs}{bus-2}{$i_{\mathrm{ch\,sc}}$}{$u_{\mathrm{bat\,HIL}}$};
+  \EMRpower[tap=udc,tap pos=.28,pos=.73,back pos=.30]
+    {bus-1}{inv}{$u_{\mathrm{bat\,HIL}}$}{$i_{\mathrm{trac\,HIL}}$};
+  \EMRpower[back tap=iem,back tap pos=.52,pos=.39,back pos=.28,back label={below,yshift=-1.5mm}]
+    {inv}{dq}{$\underline{u}_{\mathrm{EM}}$}{$\underline{i}_{\mathrm{EM}}$};
+  \EMRpower{dq}{la}{$\underline{u}_{dq}$}{$\underline{i}_{dq}$};
+  \EMRpower[pos=.68,back pos=.79]{la}{im-1}{$\underline{i}_{dq}$}{$\underline{e}_{dq}$};
+  \coordinate (fluxfree) at (1346,643);
+  \EMRsignal[style=emr/power,label=above]{flux-lb}{fluxfree}{$\psi_d$};
+  \EMRsignal[style=emr/power,via={-- (1455,623) -- (1464,614) --},pos=.5,label=left]
+    {flux-rt}{im-2-bottom-left}{$\psi_d$};
+  \EMRsignal[style=emr/power,via={-- (1484,627) -- (1468,643) --},pos=.4,label=below]
+    {im-2-bottom-right}{flux-rb}{$i_d$};
+  \EMRsignal[style=emr/optional,via={-- (1506,594) -- (1506,693) -- (1214,693) --}]
+    {im-2-right}{dq-bottom}{};
+  \node[note,anchor=west] at (1218,609) {$\theta_e$};
+  \EMRpower[back tap=omega,back tap pos=.34,pos=.35,back pos=.68]
+    {im-1}{shaft}{$T_{\mathrm{ED\,HIL}}$}{$\Omega_{\mathrm{ED\,HIL}}$};
+  \EMRpower{shaft}{dcm}{$\Omega_{\mathrm{ED\,HIL}}$}{$T_{\mathrm{DCM}}$};
+  \EMRpower[back tap=idcm,back tap pos=.72,pos=.45,back pos=.28]
+    {dcm}{ld}{$e_{\mathrm{DCM}}$}{$i_{\mathrm{DCM}}$};
+  \EMRpower{ld}{cd}{$i_{\mathrm{DCM}}$}{$u_{\mathrm{DCM}}$};
+  \EMRpower[back tap=ut,back tap pos=.62,pos=.45,back pos=.37,back label={below,yshift=-1.5mm}]
+    {cd}{vt}{$i_{\mathrm{ch\,dcm}}$}{$u_{\mathrm{dc\,trac}}$};
+  \EMRpower[tap=vtm,tap pos=.56,pos=.55,back pos=.48,label={above,yshift=1.6mm}]
+    {vt}{ct}{$u_{\mathrm{dc\,trac}}$}{$i_{\mathrm{ch\,trac}}$};
+  \EMRpower{ct}{lt}{$u_{\mathrm{ch\,trac}}$}{$i_{\mathrm{SC\,trac}}$};
+  \EMRpower[tap=ist,tap pos=.74,back tap=ust,back tap pos=.70,pos=.34,back pos=.22]
+    {lt}{st}{$i_{\mathrm{SC\,trac}}$}{$u_{\mathrm{SC\,trac}}$};
+  \foreach \p in {usb,isb,ub,us,is,udc,iem,omega,idcm,ut,vtm,ist,ust}{\EMRsensor{\p};}
+
+  % Battery emulation: inner current loop, chopper current inversion,
+  % bus voltage controller and full-scale battery model.
+  \EMRcontroller (bci) at (426,852);
+  \EMRinversion (biv) at (510,852);
+  \EMRconversion[model] (best) at (605,798);
+  \EMRinversion (bcur) at (510,941);
+  \EMRcontroller (bvc) at (608,941);
+  \EMRsource[model] (bat) at (502,1094) {Batteries};
+  \EMRadaptation (badapt) at (610,1094);
+  \EMRtuning[tap=mb,tap pos=.18,label=right,pos=.85]{biv-top}{cb-bottom}{$m_{\mathrm{ch\,bat}}$};
+  \EMRsensor[rotate=90]{mb};
+  \EMRsignal[label=below]{bci-right}{biv-left}{$u_{\mathrm{ch\,bat\,ref}}$};
+  \EMRsignal[label=below]{bvc-left}{bcur-right}{$i_{\mathrm{ch\,bat\,ref}}$};
+  \EMRsignal[via={-- (370,951) |-}]{bcur-left}{bci-left}{};
+  \node[note,anchor=north] at (426,951) {$i_{\mathrm{SC\,bat\,ref}}$};
+  \EMRsignal[via={|-}]{isb}{bci-left}{};
+  \coordinate (buJ) at (usb |- best-lb);
+  \draw[wire,emr/optional] (usb) -- (buJ);
+  \node[junction] at (buJ) {};
+  \EMRsignal{buJ}{best-lb}{};
+  \EMRsignal[via={|-},style=emr/optional]{buJ}{bci-left}{};
+  \coordinate (bmJ) at (554,786 |- mb);
+  \draw[wire,emr/optional] (mb) -- (bmJ);
+  \node[junction] at (bmJ) {};
+  \EMRsignal[style=emr/optional]{bmJ}{best-lt}{};
+  \EMRsignal[style=emr/optional,via={-- (554,901) -- (510,901) --}]{bmJ}{bcur-top}{};
+  \coordinate (ubJ) at (ub |- biv-right);
+  \draw[wire] (ub) -- (ubJ);
+  \node[junction] at (ubJ) {};
+  \EMRsignal[style=emr/optional]{ubJ}{biv-right}{};
+  \coordinate (beJ) at (667,929);
+  \draw[wire] (best-right) -- (667,798) -- (beJ);
+  \node[junction] at (beJ) {};
+  \EMRsignal[via={-- (647,929) |-},style=emr/optional]{beJ}{bvc-rt}{};
+  \EMRsignal[via={|-}]{ubJ}{bvc-rm}{};
+  \EMRpower[action=emr/signal,reaction=emr/signal]{bat}{badapt}{$u_{\mathrm{bat\,ref}}$}{$i_{\mathrm{bat\,est}}$};
+  \EMRsignal[via={-- (647,1084) |-}]{badapt-rt}{bvc-rb}{};
+  \node[note,anchor=east] at (643,1009) {$u_{\mathrm{bat\,HIL\,ref}}$};
+  \EMRsignal[via={-- (667,1104) --}]{beJ}{badapt-rb}{};
+  \node[note,anchor=west] at (668,914) {$i_{\mathrm{bat\,HIL\,est}}$};
+  \EMRgroup[below,align=center]{451,1150}{555,1150}{Batteries model\\(full-scale)};
+
+  % SC subsystem and Hamiltonian current distribution.
+  \EMRcontroller (sci) at (822,852);
+  \EMRinversion (siv) at (906,852);
+  \EMRinversion (scur) at (906,941);
+  \EMRinvcoupling (split) at (990,974);
+  \EMRconversion[model] (test) at (1127,951);
+  \EMRstrategy[length=4.9] (ham) at (1041,1058) {Current distribution};
+  \EMRtuning[tap=ms,tap pos=.19,label=right,pos=.7]{siv-top}{cs-bottom}{$m_{\mathrm{ch\,sc}}$};
+  \EMRsensor[rotate=90]{ms};
+  \EMRsignal[label=below]{sci-right}{siv-left}{$u_{\mathrm{ch\,sc\,ref}}$};
+  \EMRsignal[label=below]{split-1-lt}{scur-right}{$i_{\mathrm{ch\,sc\,ref}}$};
+  \EMRsignal[via={-- (780,951) |-}]{scur-left}{sci-left}{};
+  \node[note,anchor=north] at (835,951) {$i_{\mathrm{SC\,ref}}$};
+  \EMRsignal[via={|-}]{is}{sci-left}{};
+  \EMRsignal[via={|-},style=emr/optional]{us}{sci-left}{};
+  \EMRsignal[via={-- (954,804 |- ms) -- (954,902) -- (906,902) --},style=emr/optional]{ms}{scur-top}{};
+  \EMRcriterion[via={|-},label=above]{ham-top}{split-2-right}{$i_{\mathrm{bat\,HIL\,ref}}$};
+  \EMRsignal[style=emr/optional,label=above]{test-left}{split-1-rt}{$i_{\mathrm{trac\,HIL\,est}}$};
+  \EMRgroup[right,xshift=1mm,align=left]{1152,1034}{1152,1084}{Real-time Hamiltonian\\minimization-based\\strategy (Chapter 2)};
+
+  % Induction machine indirect vector control and estimators.
+  \EMRinversion (iiv) at (1127,852);
+  \EMRinversion (idq) at (1214,852);
+  \EMRcontroller (iqc) at (1293,852);
+  \EMRcontroller (fctrl) at (1401,869.67);
+  \EMRinvcoupling (tctrl) at (1474,903);
+  \EMRconversion[model] (dqest) at (1214,746);
+  \EMRaccumulation[model] (fest) at (1403,721);
+  \EMRmulticoupling[model] (imest) at (1474,788);
+  \EMRtuning[tap=mi,tap pos=.14,label=left,pos=.83]{iiv-top}{inv-bottom}{$\underline{m}_{\mathrm{inv}}$};
+  \EMRsensor[rotate=90]{mi};
+  \coordinate (busJ) at (udc |- iiv-left);
+  \draw[wire,emr/optional] (udc) -- (busJ);
+  \node[junction] at (busJ) {};
+  \EMRsignal[style=emr/optional]{busJ}{iiv-left}{};
+  \EMRsignal[style=emr/optional]{busJ}{siv-right}{};
+  \EMRsignal[label=below]{idq-left}{iiv-right}{$\underline{u}_{\mathrm{EM\,ref}}$};
+  \EMRsignal[label=below]{iqc-left}{idq-right}{$\underline{u}_{dq\,\mathrm{ref}}$};
+  \EMRsignal[via={-- (1329,932 |- tctrl-2-left) |-}]{tctrl-2-left}{iqc-rb}{};
+  \node[note,anchor=north] at (1405,936) {$\underline{i}_{dq\,\mathrm{ref}}$};
+  \EMRsignal[label=above]{fctrl-right}{tctrl-1-lt}{$i_{d\,\mathrm{ref}}$};
+  \coordinate (fr) at (1352,967);
+  \EMRsignal[via={|-}]{fr}{fctrl-left}{};
+  \node[note,anchor=north] at (1352,970) {$\psi_{d\,\mathrm{ref}}$};
+  \coordinate (ieJ) at (iem |- dqest-left);
+  \draw[wire] (iem) -- (ieJ);
+  \node[junction] at (ieJ) {};
+  \EMRsignal{ieJ}{dqest-left}{};
+  \EMRsignal[style=emr/optional,via={-- (1169,951) --}]{ieJ}{test-right}{};
+  \EMRsignal[style=emr/optional,via={-- (1088,804 |- mi) -- (1088,900) -- (1127,900) --}]{mi}{test-top}{};
+  \coordinate (dqJ) at (1329,746);
+  \draw[wire] (dqest-right) -- node[emr/text,above] {$\underline{i}_{dq\,\mathrm{est}}$} (dqJ);
+  \node[junction] at (dqJ) {};
+  \EMRsignal[via={|-}]{dqJ}{fest-lt}{};
+  \coordinate (dqJb) at (1329,765 |- imest-1-left);
+  \draw[wire] (dqJ) -- (dqJb) -- (1329,852);
+  \node[junction] at (dqJb) {};
+  \EMRsignal{dqJb}{imest-1-left}{};
+  \EMRsignal{1329,852}{iqc-right}{};
+  \coordinate (flJ) at (1356,782 |- imest-1-lb);
+  \draw[wire] (fest-lb) -| (flJ);
+  \node[junction] at (flJ) {};
+  \EMRsignal{flJ}{imest-1-lb}{};
+  \EMRsignal[via={|-}]{flJ}{fctrl-lm}{};
+  \node[note,anchor=west] at (1357,748) {$\psi_{d\,\mathrm{est}}$};
+  \coordinate (thetaJ) at (1214,798 |- imest-2-left);
+  \draw[wire,emr/optional] (imest-2-left) -- (thetaJ);
+  \node[junction] at (thetaJ) {};
+  \EMRsignal[style=emr/optional]{thetaJ}{dqest-bottom}{};
+  \EMRsignal[style=emr/optional]{thetaJ}{idq-top}{};
+  \node[note,anchor=south west] at (1242,798) {$\theta_{e\,\mathrm{est}}$};
+  \EMRsignal[style=emr/optional,via={-- (1340,814 |- imest-2-lb) |-}]{imest-2-lb}{iqc-rt}{};
+  \node[note,anchor=south] at (1425,831) {$\underline{e}_{dq\,\mathrm{est}}$};
+
+  % DC machine and traction emulator controllers.
+  \EMRcontroller (wctrl) at (1619,917);
+  \EMRinversion (tic) at (1702,917);
+  \EMRcontroller (dic) at (1794,917);
+  \EMRinversion (div) at (1890,917);
+  \EMRcontroller (tvc) at (1986,931);
+  \EMRinversion (tcur) at (2082,931);
+  \EMRinversion (tiv) at (2082,841);
+  \EMRcontroller (tci) at (2182,841);
+  \EMRtransducer[model] (dest) at (1700,814);
+  \EMRconversion[model] (chest) at (1834,746);
+  \coordinate (tqJ) at (1543,764 |- imest-1-rt);
+  \draw[wire,emr/optional] (imest-1-rt) -- (tqJ);
+  \node[junction] at (tqJ) {};
+  \node[note,anchor=south] at (1528,761) {$T_{\mathrm{ED\,HIL\,est}}$};
+  \EMRsignal[style=emr/optional,via={-- (1583,764) |-}]{tqJ}{wctrl-lt}{};
+  \coordinate (wJ) at (omega |- dest-left);
+  \draw[wire] (omega) -- (wJ);
+  \node[junction] at (wJ) {};
+  \EMRsignal[style=emr/optional]{wJ}{dest-left}{};
+  \EMRsignal[style=emr/optional,via={|-}]{wJ}{imest-2-rb}{};
+  \EMRsignal[via={|-}]{wJ}{wctrl-lm}{};
+  \EMRsignal[label=below]{wctrl-right}{tic-left}{$T_{\mathrm{DCM\,ref}}$};
+  \EMRsignal[label=below]{tic-right}{dic-left}{$i_{\mathrm{DCM\,ref}}$};
+  \EMRsignal[label=below]{dic-right}{div-left}{$u_{\mathrm{DCM\,ref}}$};
+  \coordinate (diJ) at (idcm |- chest-left);
+  \draw[wire] (idcm) -- (diJ);
+  \node[junction] at (diJ) {};
+  \EMRsignal[style=emr/optional]{diJ}{chest-left}{};
+  \EMRsignal[via={|-}]{diJ}{dic-left}{};
+  \EMRsignal[style=emr/optional,via={-- (1762,814) |-}]{dest-right}{dic-left}{};
+  \node[note,anchor=west] at (1763,850) {$e_{\mathrm{DCM\,est}}$};
+  \EMRtuning[tap=md,tap pos=.31,label=left,pos=.85]{div-top}{cd-bottom}{$m_{\mathrm{ch\,dcm}}$};
+  \EMRsensor[rotate=90]{md};
+  \EMRsignal[style=emr/optional,via={-- (1834,797 |- md) --}]{md}{chest-bottom}{};
+  \coordinate (utJ) at (ut |- div-right);
+  \draw[wire] (ut) -- (utJ);
+  \node[junction] at (utJ) {};
+  \EMRsignal[style=emr/optional]{utJ}{div-right}{};
+  \coordinate (utr) at (1915,941);
+  \EMRsignal[label=below]{utr}{tvc-left}{$u_{\mathrm{dc\,trac\,ref}}$};
+  \EMRsignal[via={|-}]{utJ}{tvc-left}{};
+  \EMRsignal[style=emr/optional,via={-- (1955,746) |-}]{chest-right}{tvc-left}{};
+  \node[note,anchor=south west] at (1947,741) {$i_{\mathrm{ch\,dcm\,est}}$};
+  \EMRsignal[label=below]{tvc-right}{tcur-left}{$i_{\mathrm{ch\,trac\,ref}}$};
+  \EMRsignal[via={-- (2230,941) |-}]{tcur-right}{tci-right}{};
+  \node[note,anchor=north] at (2164,941) {$i_{\mathrm{SC\,trac\,ref}}$};
+  \EMRsignal[via={|-}]{ist}{tci-right}{};
+  \EMRsignal[style=emr/optional,via={|-}]{ust}{tci-right}{};
+  \EMRsignal[label=below]{tci-left}{tiv-right}{$u_{\mathrm{ch\,trac\,ref}}$};
+  \EMRsignal[style=emr/optional,via={|-}]{vtm}{tiv-left}{};
+  \EMRtuning[tap=mt,tap pos=.15,label=right,pos=.83]{tiv-top}{ct-bottom}{$m_{\mathrm{ch\,trac}}$};
+  \EMRsensor[rotate=90]{mt};
+  \EMRsignal[style=emr/optional,via={-- (2120,796 |- mt) -- (2120,890) -- (2082,890) --}]{mt}{tcur-top}{};
+
+  % Full-scale traction model: power adaptation, hybrid drivetrain and
+  % braking coupling. Open arrowheads distinguish software interactions.
+  \EMRadaptation[direction=left] (eadapt) at (1612,1094);
+  \EMRcoupling[model] (belt) at (1755,1107.33);
+  \EMRconversion[model,span=1.6] (tc) at (1860,1094) {Torque\\converter};
+  \EMRconversion[model,span=1.4] (gear) at (1948,1094) {Gearbox};
+  \EMRconversion[model,span=1.65] (wheel) at (2040,1094) {Final drive\\\& wheel};
+  \EMRcoupling[model] (brsplit) at (2138,1107.33);
+  \EMRaccumulation[model] (body) at (2218,1094);
+  \EMRsource[model] (env) at (2316,1094) {Env.};
+  \EMRsource[model] (ice) at (1692,1194) {ICE};
+  \EMRsource[model] (brake) at (2078,1194) {Brake};
+  \EMRgroup[above]{1715,1052}{1793,1052}{Belt};
+  \EMRgroup[above]{2098,1052}{2236,1052}{Chassis};
+  \EMRpower[action=emr/signal,reaction=emr/signal]{eadapt}{belt}{$T_{\mathrm{ED}}$}{$\Omega_{\mathrm{ED}}$};
+  \EMRpower[action=emr/signal,reaction=emr/signal]{belt-1}{tc}{$T_{\mathrm{belt}}$}{$\Omega_{\mathrm{belt}}$};
+  \EMRpower[action=emr/signal,reaction=emr/signal]{tc}{gear}{$T_{\mathrm{TC}}$}{$\Omega_{\mathrm{TC}}$};
+  \EMRpower[action=emr/signal,reaction=emr/signal]{gear}{wheel}{$T_{\mathrm{gear}}$}{$\Omega_{\mathrm{gear}}$};
+  \EMRpower[action=emr/signal,reaction=emr/signal]{wheel}{brsplit}{$F_{\mathrm{wh}}$}{$v_{\mathrm{veh}}$};
+  \EMRpower[action=emr/signal,reaction=emr/signal]{brsplit-1}{body}{$F_{\mathrm{trac}}$}{$v_{\mathrm{veh}}$};
+  \EMRpower[action=emr/signal,reaction=emr/signal,tap=vveh,tap pos=.61,back tap=fres,back tap pos=.55,pos=.20,back pos=.18]
+    {body}{env}{$v_{\mathrm{veh}}$}{$F_{\mathrm{res}}$};
+  \EMRpower[turn up,action=emr/signal,reaction=emr/signal]{ice}{belt-2}{}{};
+  \node[note,anchor=south] at (1732,1177) {$T_{\mathrm{ICE}}$};
+  \node[note,anchor=west] at (1766,1201) {$\Omega_{\mathrm{ICE}}$};
+  \EMRpower[turn up,action=emr/signal,reaction=emr/signal]{brake}{brsplit-2}{}{};
+  \node[note,anchor=south] at (2118,1177) {$F_{\mathrm{br}}$};
+  \node[note,anchor=west] at (2150,1201) {$v_{\mathrm{veh}}$};
+  \EMRsensor{vveh}; \EMRsensor{fres};
+  \EMRsignal[via={-- (1543,1084) --}]{tqJ}{eadapt-lt}{};
+  \coordinate (wrefJ) at (1568,1104);
+  \draw[wire] (eadapt-lb) -- (wrefJ);
+  \EMRsignal[via={|-}]{wrefJ}{wctrl-left}{};
+  \node[note,anchor=west] at (1572,977) {$\Omega_{\mathrm{ED\,HIL\,ref}}$};
+
+  % Reference generation, torque distribution and DP lookup tables.
+  \EMRinvadaptation[direction=left] (einv) at (1616,1316);
+  \EMRinvcoupling (tsplit) at (1754,1302.67);
+  \EMRinversion (tci2) at (1860,1316);
+  \EMRinversion (gi) at (1948,1316);
+  \EMRinversion (wi) at (2040,1316);
+  \EMRinvcoupling (bsplit) at (2136,1302.67);
+  \EMRcontroller (vc) at (2212,1316);
+  \EMRstrategy[length=2.5] (tcstr) at (1828,1402) {TC shift};
+  \EMRstrategy[length=2.6] (gstr) at (1986,1402) {Gearshift};
+  \EMRstrategy[length=2.5] (bstr) at (2141,1402) {Braking};
+  \EMRstrategy[length=4.8] (lqr) at (1759,1462) {Torque distribution};
+  \coordinate (vref) at (2294,1326);
+  \EMRsignal[label=below]{vref}{vc-right}{$v_{\mathrm{veh\,ref}}$};
+  \EMRsignal[via={|-}]{vveh}{vc-right}{};
+  \EMRsignal[via={|-},style=emr/optional]{fres}{vc-right}{};
+  \EMRsignal[label=below]{vc-left}{bsplit-2-right}{$F_{\mathrm{trac\,ref}}$};
+  \EMRsignal[label=below]{bsplit-2-left}{wi-right}{$F_{\mathrm{wh\,ref}}$};
+  \EMRsignal[label=below]{wi-left}{gi-right}{$T_{\mathrm{gear\,ref}}$};
+  \EMRsignal[label=below]{gi-left}{tci2-right}{$T_{\mathrm{TC\,ref}}$};
+  \EMRsignal[label=below]{tci2-left}{tsplit-2-right}{$T_{\mathrm{belt\,ref}}$};
+  \EMRsignal[label=above]{tsplit-2-left}{einv-right}{$T_{\mathrm{ED\,ref}}$};
+  \EMRsignal[via={-- (1692,1299) --},label=right,pos=.4]{tsplit-1-left}{ice-bottom}{$T_{\mathrm{ICE\,ref}}$};
+  \EMRsignal[via={-- (2078,1299) --},label=right,pos=.4]{bsplit-1-left}{brake-bottom}{$F_{\mathrm{br\,ref}}$};
+  \EMRsignal[via={-- (1515,1326) |-}]{einv-left}{tctrl-2-right}{};
+  \node[note,anchor=east] at (1510,979) {$T_{\mathrm{ED\,HIL\,ref}}$};
+  \EMRcriterion[label=left]{lqr-top}{tsplit-bottom}{$T_{\mathrm{ICE\,ref}}$};
+  \EMRcriterion[label=right]{bstr-top}{bsplit-bottom}{$k_{\mathrm{br}}$};
+  \EMRsignal[via={-- (1828,1169) -- (1860,1169) --}]{tcstr-top}{tc-bottom}{};
+  % Named taps on the horizontal control runs in the lookup-table links.
+  \coordinate (ktm) at (1844,1169);
+  \EMRsensor{ktm};
+  \node[note,anchor=west] at (1863,1148) {$k_{\mathrm{TC}}$};
+  \EMRsignal[via={-- (1844,1277) -- (1860,1277) --},style=emr/optional]{ktm}{tci2-top}{};
+  \EMRsignal[via={-- (1916,1402 |- gstr-left) -- (1916,1169) -- (1948,1169) --}]{gstr-left}{gear-bottom}{};
+  \coordinate (kgm) at (1932,1169);
+  \EMRsensor{kgm};
+  \node[note,anchor=west] at (1951,1148) {$k_{\mathrm{gear}}$};
+  \EMRsignal[via={-- (1932,1277) -- (1948,1277) --},style=emr/optional]{kgm}{gi-top}{};
+
+  % Subsystem labels, hardware/software layers and symbol legend.
+  \EMRgroup{241,402}{635,402}{Batteries emulation};
+  \EMRgroup{655,402}{1035,402}{SCs subsystem under study};
+  \EMRgroup{1094,402}{1508,402}{Electrical drive subsystem under study};
+  \EMRgroup{1595,402}{2342,402}{Traction emulation};
+  \EMRgroup{1184,439}{1508,439}{Induction machine};
+  \EMRgroup{1598,439}{1818,439}{DC machine};
+  \EMRgroup[below]{1645,1507}{2365,1507}{Traction model (full-scale)};
+  \draw[emr/legend] (2378,510) -- (2378,687);
+  \draw[emr/legend] (2378,692) -- (2378,1494);
+  \node[emr/text,align=center,fill=white,font=\bfseries] at (2378,611) {Hardware\\platform};
+  \node[emr/text,align=center,fill=white,font=\bfseries] at (2378,872) {Operating\\software\\implemented\\in dSPACE\\DS1005};
+  \EMRgroup[right,xshift=1mm,align=left]{2202,1377}{2202,1428}{DP-based\\look-up tables};
+  \EMRgroup[right,xshift=1mm,align=left]{1866,1437}{1866,1487}{Proposed real-time\\LQR-based strategy};
+  \EMRadaptation (legendA) at (1000,1218);
+  \node[note,anchor=west] at (1030,1218) {Power adaptation block};
+  \node[regular polygon,regular polygon sides=6,emr/model,minimum size=7mm] at (1000,1297) {};
+  \node[note,anchor=west] at (1046,1297) {Model or estimation};
+\end{scope}
+\end{emrpicture}
+\end{document}

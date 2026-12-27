@@ -1,0 +1,27 @@
+% Compile from the latex directory with LuaLaTeX.
+\documentclass[border=5mm]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx,emr}
+\definecolor{accent}{HTML}{086960}
+\newcommand{\sample}[4]{%
+  \noindent\textcolor{accent}{\bfseries\texttt{spacing=#1}}\hfill
+  Columns #2\,mm\quad Rows #3\,mm\quad Branches #4\,mm\par
+  \vspace{2mm}\noindent\hfil
+  \directlua{
+    for line in io.lines("auto/Buck.tex") do
+      tex.print((line:gsub("spacing=small","spacing=#1")))
+    end
+  }\hfil\par}
+\begin{document}
+\begin{minipage}{142mm}
+  {\LARGE\bfseries EMR spacing presets}\par
+  \smallskip
+  The three drawings use the same 8\,mm symbol unit and 10\,pt text.
+  \par\vspace{5mm}
+  \sample{small}{12}{8}{12}
+  \vspace{4mm}\hrule\vspace{4mm}
+  \sample{medium}{16}{13}{14}
+  \vspace{4mm}\hrule\vspace{4mm}
+  \sample{large}{21}{19}{16}
+\end{minipage}
+\end{document}

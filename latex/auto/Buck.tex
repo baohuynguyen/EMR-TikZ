@@ -1,0 +1,26 @@
+% To save a new layout, add export=Buck-v2 to the options below.
+\begin{emrauto}[spacing=small]
+  \EMRsource (dc) {DC};
+  \EMRconversion (ch) {Chopper};
+  \EMRaccumulation (L) {Inductor};
+  \EMRaccumulation (C) {Capacitor};
+  \EMRsource (load) {Load};
+
+  \EMRpower[tap=ud,tap pos=.75]{dc}{ch}{$u_d$}{$i_d$};
+  \EMRpower{ch}{L}{$u_h$}{$i_L$};
+  \EMRpower[tap=il]{L}{C}{$i_L$}{$u_C$};
+  \EMRpower[tap=uc]{C}{load}{$u_C$}{$i_o$};
+
+  \EMRinversion (inv) [inverse of=ch];
+  \EMRcontroller (ci) [inverse of=L];
+  \EMRcontroller (cv) [inverse of=C];
+  \EMRstrategy (ems) [under=cv] {Strategy};
+
+  \EMRtuning{inv-top}{ch-bottom}{$d$};
+  \EMRsignal{ci-left}{inv-right}{$u_{h,\mathrm{ref}}$};
+  \EMRsignal{cv-left}{ci-right}{$i_{L,\mathrm{ref}}$};
+  \EMRcriterion{ems-right}{cv-right}{$u_{C,\mathrm{ref}}$};
+  \EMRsignal[label=left]{ud}{inv-left}{$u_d$};
+  \EMRsignal{il}{ci-right}{$i_L$};
+  \EMRsignal{uc}{cv-right}{$u_C$};
+\end{emrauto}

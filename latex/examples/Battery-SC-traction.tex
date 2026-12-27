@@ -1,0 +1,43 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+% Based on the upper diagram on p. 8 of HiL_drawing.docx.
+% The parallel node imposes the battery voltage on both branches.
+\begin{emrpicture}[a=9mm,b=.9pt,c=10pt]
+  \EMRsource (bat) at (0,0) {Battery};
+  \EMRcoupling (bus) at (7.6,-.3);
+  \EMRsource (tr) at (12.5,0) {Trac.};
+  \EMRsource (sc) at (0,-3.1) {SC};
+  \EMRaccumulation[span=1.7] (L) at (2.95,-3.1) {Inductor};
+  \EMRconversion[span=1.8] (ch) at (5.35,-3.1) {Chopper};
+  \EMRpower{bat}{bus}{$u_\mathrm{bat}$}{$i_\mathrm{bat}$};
+  \EMRpower[tap=ub,tap pos=.68,back tap=it,back tap pos=.15,
+            pos=.30,back pos=.62]{bus-1}{tr}{$u_\mathrm{bat}$}{$i_\mathrm{trac}$};
+  \EMRpower[tap=us,tap pos=.69,back tap=is,back tap pos=.62,
+            pos=.28,back pos=.84]{sc}{L}{$u_\mathrm{SC}$}{$i_\mathrm{SC}$};
+  \EMRpower{L}{ch}{$i_\mathrm{SC}$}{$u_\mathrm{ch}$};
+  \EMRpower[turn up]{ch}{bus-2}{$i_\mathrm{ch}$}{$u_\mathrm{bat}$};
+
+  % Inner current loop, inversion of the chopper and duty-ratio feedback.
+  \EMRcontroller (pi) at (2.95,-5.65);
+  \EMRinversion (inv) at (5.35,-5.65);
+  \EMRinversion (ic) at (5.35,-8);
+  \EMRinvcoupling (split) at (8.4,-7.7);
+  \EMRstrategy (ems) at (10.2,-9.85);
+  \foreach \point in {ub,it,us,is}{\EMRsensor{\point};}
+  \EMRsignal[label=below]{pi-right}{inv-left}{$u_{\mathrm{ch,ref}}$};
+  \EMRsignal[via={|-},style=emr/optional]{ub}{inv-right}{};
+  \EMRtuning[label=right,pos=.77,tap=d,tap pos=.32]{inv-top}{ch-bottom}{$m_\mathrm{ch}$};
+  \EMRsensor[rotate=90]{d};
+  \EMRsignal[style=emr/optional,via={-- ++(.88,0) |- ([yshift=4mm]ic-top) --}]{d}{ic-top}{};
+
+  % Current allocation and energy management.
+  \EMRsignal[via={|-},style=emr/optional,pos=.77]{it}{split-1-right}{$i_{\mathrm{trac,meas}}$};
+  \EMRsignal[label=below]{split-2-left}{ic-right}{$i_{\mathrm{ch,ref}}$};
+  \EMRcriterion[via={|-},pos=.27,label=right]{ems-top}{split-2-right}{$i_{\mathrm{bat,ref}}$};
+  \EMRsignal[via={-- (us |- ic-left) |-},pos=.25,label=left]{ic-left}{pi-left}{$i_{\mathrm{SC,ref}}$};
+  \EMRsignal[via={|-}]{is}{pi-left}{};
+  \EMRsignal[via={|-},style=emr/optional]{us}{pi-left}{};
+\end{emrpicture}
+\end{document}

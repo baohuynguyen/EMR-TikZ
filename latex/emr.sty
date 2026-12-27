@@ -1,0 +1,469 @@
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\ProvidesPackage{emr}[2026/12/25 v0.3.1 Energetic Macroscopic Representation]
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\definecolor{emrGreen}{RGB}{0,128,0}
+\definecolor{emrPaleGreen}{RGB}{152,251,152}
+\definecolor{emrGold}{RGB}{255,215,0}
+\definecolor{emrRed}{RGB}{255,0,0}
+\definecolor{emrBlue}{RGB}{0,0,255}
+\definecolor{emrViolet}{RGB}{238,130,238}
+\definecolor{emrSky}{RGB}{135,206,235}
+
+\newdimen\emr@a
+\newdimen\emr@b
+\newdimen\emr@c
+\pgfkeys{/emr/.is family,/emr,
+ a/.code={\emr@a=#1\relax},b/.code={\emr@b=#1\relax},c/.code={\emr@c=#1\relax},
+ font/.store in=\emr@family,gap/.store in=\emr@gap,
+ a=7mm,b=1pt,c=10pt,font=\rmfamily,gap=\emr@a}
+\newcommand{\EMRset}[1]{\pgfkeys{/emr/.cd,#1}}
+\newcommand{\EMRunit}{\the\emr@a}
+\def\emr@font{\emr@family\fontsize{\emr@c}{1.15\emr@c}\selectfont}
+% Keep the host document's layer order. Only EMR pictures add a foreground.
+\pgfdeclarelayer{emr-elements}
+\def\emr@layer{main}
+\newenvironment{emrpicture}[1][]{%
+ \EMRset{#1}%
+ \def\emr@layer{emr-elements}%
+ \edef\emr@layers{\pgf@layerlist,\emr@layer}%
+ \expandafter\pgfsetlayers\expandafter{\emr@layers}%
+ \begin{tikzpicture}[node distance=\emr@gap,font=\emr@font]}%
+ {\end{tikzpicture}}
+% Use TeX's output directory and file policies. Never replace an existing
+% source, even if the automatic diagram has changed since the last export.
+\def\emr@export#1#2{%
+  \IfFileExists{#1}{%
+    \PackageWarningNoLine{emr}{Export skipped. #1 already exists.\MessageBreak
+      Use a new export name for a new snapshot}%
+  }{%
+    \ifdefined\emr@exportstream\else\newwrite\emr@exportstream\fi
+    \immediate\openout\emr@exportstream=#1\relax
+    #2%
+    \immediate\closeout\emr@exportstream
+    \typeout{EMR exported editable picture to #1}%
+  }%
+}
+\def\emr@writeline#1{\immediate\write\emr@exportstream{#1}}
+% Load the layout engine only when an automatic picture is requested.
+% TeX removes comments before the unexpanded diagram is passed to Lua.
+\NewDocumentEnvironment{emrauto}{O{} +b}{%
+ \ifdefined\directlua
+  \directlua{
+    if not emrLayout then
+      local path = kpse.find_file("emr-layout.lua", "tex")
+      if path then
+        emrLayout = dofile(path)
+      else
+        tex.error("EMR: emr-layout.lua is missing",
+          {"Put emr-layout.lua beside the main document."})
+      end
+    end
+    if emrLayout then
+      emrLayout.draw("\luaescapestring{\detokenize{#1}}",
+                     "\luaescapestring{\detokenize{#2}}")
+    end
+  }%
+ \else
+  \PackageError{emr}{Automatic layout requires LuaLaTeX}%
+   {Select LuaLaTeX as the compiler or use emrpicture for manual placement.}%
+ \fi
+}{}
+\tikzset{
+ emr/power/.style={draw=black,line width=\emr@b,
+   arrows=-{Triangle[length=0pt 5,width=0pt 5]}},
+ emr/signal/.style={draw=black,line width=.5\emr@b,
+   arrows=-{Straight Barb[length=0pt 7.6,width=0pt 9]}},
+ emr/tuning/.style={emr/signal,draw=emrRed},
+ emr/criterion/.style={emr/signal,draw=emrBlue},
+ emr/optional/.style={dash pattern=on 2.5\emr@b off 2\emr@b},
+ emr/text/.style={inner sep=1.5\emr@b,outer sep=0pt,font=\emr@font,text=black},
+ emr/link text/.style={emr/text},
+ emr/legend/.style={draw=black,line width=.5\emr@b,emr/optional,
+   arrows={Straight Barb[length=0pt 10,width=0pt 12]}-{Straight Barb[length=0pt 10,width=0pt 12]}},
+ emr/plant/.style={fill=emrGold,draw=emrRed,line width=\emr@b},
+ emr/source/.style={fill=emrPaleGreen,draw=emrGreen,line width=\emr@b},
+ emr/control/.style={fill=emrSky,draw=emrBlue,line width=.5\emr@b},
+ emr/model/.style={fill=emrViolet,draw=emrBlue,line width=.5\emr@b},
+ emr/adaptation/.style={fill=emrViolet,draw=black,line width=.5\emr@b},
+ emr/strategy/.style={fill=emrBlue,draw=emrBlue,line width=.5\emr@b}
+}
+% Public grammar: \EMRtype[options] (id) at (x,y) {optional caption};
+% TikZ placement, e.g. [right=of id], can replace the "at" clause.
+\newif\ifemr@model
+\newif\ifemr@inverse
+
+\pgfkeys{/emr/block/.is family,/emr/block,
+ model/.is if=emr@model,model/.default=true,
+ eq/.store in=\emr@eq, branches/.store in=\emr@n,
+ symbol/.store in=\emr@sym, direction/.is choice,
+ direction/right/.code=\def\emr@sign{1},direction/left/.code=\def\emr@sign{-1},
+ span/.store in=\emr@span,raise/.store in=\emr@raise,length/.store in=\emr@len,
+ scale/.store in=\emr@scale,width/.store in=\emr@customwidth,
+ height/.store in=\emr@customheight}
+\def\emr@declare#1#2{\NewDocumentCommand#1{O{} r()}{%
+ \begingroup\def\emr@id{##2}\def\emr@kind{#2}%
+ \pgfkeys{/emr/block/.cd,model=false,eq={},branches=2,symbol={$n$},
+   direction=right,span=3,raise=0pt,length=3,scale=1,width={},height={},##1}%
+ \def\emr@place{}\@ifnextchar a{\emr@at}{\emr@relative}}}
+\def\emr@at at (#1){\def\emr@place{at={(#1)}}%
+ \@ifnextchar[{\emr@atopts}{\emr@caption}}
+\def\emr@atopts[#1]{%
+ \expandafter\def\expandafter\emr@place\expandafter{\emr@place,#1}%
+ \emr@caption}
+\newcommand\emr@relative[1][]{\def\emr@place{#1}\emr@caption}
+\def\emr@caption{\@ifnextchar\bgroup{\emr@named}{\emr@named{}}}
+\def\emr@named#1{\def\emr@name{#1}\emr@finish}
+\def\emr@finish#1;{\if\relax\detokenize{#1}\relax\else
+ \PackageError{emr}{Unexpected input before semicolon for block \emr@id}{Check block syntax and the preceding semicolon.}\fi
+ \begin{pgfonlayer}{\emr@layer}%
+   \csname emr@make@\emr@kind\endcsname
+ \end{pgfonlayer}%
+ \endgroup}
+\emr@declare\EMRsource{source}
+\emr@declare\EMRaccumulation{acc}
+\emr@declare\EMRconversion{square}
+\emr@declare\EMRtransducer{circle}
+\emr@declare\EMRcoupling{coupling}
+\emr@declare\EMRmulticoupling{multi}
+\emr@declare\EMRswitch{switch}
+\emr@declare\EMRamplifier{amp}
+\emr@declare\EMRinversion{inverse}
+\emr@declare\EMRcontroller{feedback}
+\emr@declare\EMRinvcoupling{icoupling}
+\emr@declare\EMRinvswitch{iswitch}
+\emr@declare\EMRinvamplifier{iamp}
+\emr@declare\EMRstrategy{strategy}
+\emr@declare\EMRadaptation{adaptation}
+\emr@declare\EMRinvadaptation{iadaptation}
+
+% The invisible rectangle is the layout box. The visible shape is independent
+% of the caption. Both the body and its ports use the same local units.
+\def\emr@begin#1#2#3{%
+ \pgfmathsetlengthmacro\emr@xunit{(\emr@scale)*\emr@a}%
+ \let\emr@yunit\emr@xunit
+ \ifx\emr@customwidth\@empty\else
+   \pgfmathsetlengthmacro\emr@xunit{(\emr@customwidth)/(#1)}%
+ \fi
+ \ifx\emr@customheight\@empty\else
+   \pgfmathsetlengthmacro\emr@yunit{(\emr@customheight)/(#2)}%
+ \fi
+ \ifdim\emr@xunit>0pt\else
+   \PackageError{emr}{Block width must be positive}{Check scale and width.}%
+ \fi
+ \ifdim\emr@yunit>0pt\else
+   \PackageError{emr}{Block height must be positive}{Check scale and height.}%
+ \fi
+ \pgfmathsetlengthmacro\emr@width{(#1)*\emr@xunit}%
+ \pgfmathsetlengthmacro\emr@height{(#2)*\emr@yunit}%
+ \node[rectangle,inner sep=0pt,outer sep=0pt,minimum width=\emr@width,
+       minimum height=\emr@height,emr/place/.style/.expand once=\emr@place,
+       emr/place] (\emr@id) {};
+ \begin{scope}[shift={(\emr@id.center)},x=\emr@xunit,y=\emr@yunit,line join=miter]
+ \tikzset{emr/body/.style={emr/#3}}%
+ \ifemr@model\tikzset{emr/body/.style=emr/model}\fi
+ \coordinate (\emr@id-top) at (\emr@id.north);
+ \coordinate (\emr@id-bottom) at (\emr@id.south);}
+\def\emr@end{%
+ \end{scope}%
+ \ifdefined\emr@inside\let\emr@name\@empty\fi
+ \ifx\emr@name\@empty
+   \ifx\emr@eq\@empty\else
+    \ifemr@inverse\node[emr/text,below] at (\emr@id.south) {\emr@eq};
+    \else\node[emr/text,above] at (\emr@id.north) {\emr@eq};\fi
+   \fi
+ \else
+   \edef\emr@opts{[span=\emr@span,raise=\emr@raise]}%
+   \expandafter\EMRlegend\emr@opts{\emr@id}{\emr@name}{\emr@eq};%
+ \fi}
+\def\emr@ports#1#2#3#4#5#6{%
+ \coordinate (#1-lt) at (#2,.25);
+ \coordinate (#1-lb) at (#3,-.25);
+ \coordinate (#1-rt) at (#4,.25);
+ \coordinate (#1-rb) at (#5,-.25);
+ \coordinate (#1-left) at ({-(#6)},0);
+ \coordinate (#1-right) at ({#6},0);}
+\def\emr@symmetric#1#2#3{\emr@ports{#1}{-#2}{-#2}{#2}{#2}{#3}}
+% Paired ports on horizontal edges follow the local symbol geometry.
+\def\emr@verticalports#1#2#3{%
+ \coordinate (#1-top-left) at (-#2,#3);
+ \coordinate (#1-top-right) at (#2,#3);
+ \coordinate (#1-bottom-left) at (-#2,-#3);
+ \coordinate (#1-bottom-right) at (#2,-#3);}
+\def\emr@branchends#1#2#3{%
+ \foreach \side in {left,right}{%
+  \coordinate (#1-top-\side) at (#2-top-\side);
+  \coordinate (#1-bottom-\side) at (#3-bottom-\side);}}
+% Keep a stable baseline for outputs and TikZ projections. Incoming
+% signals use the first free port on the requested side of this picture.
+\def\emr@sidekey#1{\pgfpictureid @\tikz@pp@name{#1}}
+\def\emr@reserve#1{%
+ \global\expandafter\let\csname emr@used@\emr@sidekey{#1}\endcsname\@empty}
+\def\emr@side#1#2#3{%
+ \coordinate (#1-#3m) at (#1-#2);
+ \coordinate (#1-#2) at (#1-#3b);
+ \expandafter\xdef\csname emr@auto@\emr@sidekey{#1-#2}\endcsname{#1-#3}}
+\def\emr@para#1{%
+ \path[emr/body] (-.5,-.5)--(.25,-.5)--(.5,.5)--(-.25,.5)--cycle;
+ \emr@ports{#1}{-.3125}{-.4375}{.4375}{.3125}{.375}
+ \emr@side{#1}{left}{l}\emr@side{#1}{right}{r}}
+\def\emr@make@source{\def\emr@inside{}%
+ \emr@begin{2}{1}{source}
+ \path[emr/body] (0,0) ellipse [x radius=1,y radius=.5];
+ \node[emr/text,inner sep=0pt] at (0,0) {\bfseries\emr@name};
+ \emr@symmetric{\emr@id}{.8660254}{1}%
+ \emr@verticalports{\emr@id}{.25}{.484122918}\emr@end}
+\def\emr@make@acc{%
+ \emr@begin{.5}{1}{plant}
+ \path[emr/body] (-.25,-.5) rectangle (.25,.5) (-.25,-.5)--(.25,.5);
+ \emr@symmetric{\emr@id}{.25}{.25}%
+ \emr@verticalports{\emr@id}{.125}{.5}\emr@end}
+\def\emr@square#1{\path[emr/body] (-.5,-.5) rectangle (.5,.5);
+ \emr@symmetric{#1}{.5}{.5}\emr@verticalports{#1}{.25}{.5}}
+\def\emr@circle#1{\path[emr/body] (0,0) ellipse[x radius=.5,y radius=.5];
+ \emr@symmetric{#1}{.4330127}{.5}\emr@verticalports{#1}{.25}{.4330127}}
+\def\emr@make@square{\emr@begin{1}{1}{plant}\emr@square{\emr@id}\emr@end}
+\def\emr@make@circle{\emr@begin{1}{1}{plant}\emr@circle{\emr@id}\emr@end}
+\def\emr@control{\emr@inversetrue\emr@begin{1}{1}{control}\emr@para{\emr@id}}
+\def\emr@make@inverse{\emr@control\emr@end}
+\def\emr@make@feedback{\emr@control
+ \path[emr/body,fill=none] (-.25,.5)--(.25,-.5);\emr@end}
+\def\emr@make@strategy{\def\emr@inside{}\emr@inversetrue\emr@begin{\emr@len}{1}{strategy}
+ \pgfmathsetmacro{\emr@w}{.5*\emr@len}
+ \path[emr/body] (-\emr@w,-.5)--({\emr@w-.25},-.5)--(\emr@w,.5)--({.25-\emr@w},.5)--cycle;
+ \emr@ports{\emr@id}{{.1875-\emr@w}}{{.0625-\emr@w}}{{\emr@w-.0625}}{{\emr@w-.1875}}{\emr@w-.125}
+ \emr@side{\emr@id}{left}{l}\emr@side{\emr@id}{right}{r}
+ \node[emr/text,text=white] at (0,0) {\bfseries\ifx\emr@name\@empty strategy\else\emr@name\fi};
+ \emr@end}
+\def\emr@gain{%
+ \path[emr/body,fill=none] ({-.46*\emr@sign},.41)--({.45*\emr@sign},0)--({-.46*\emr@sign},-.41);
+ \node[emr/text,inner sep=0pt] at ({-.18*\emr@sign},0) {\emr@sym};}
+\def\emr@make@amp{\emr@begin{1}{1}{plant}\emr@square{\emr@id}\emr@gain\emr@end}
+\def\emr@make@iamp{\emr@control
+ \begin{scope}[xslant=.25,xscale=.75]\emr@gain\end{scope}\emr@end}
+% HIL power adaptation and its inversion use the same open chevron.
+\def\emr@adaptmark{%
+ \ifnum\emr@sign=1
+  \path[emr/body,fill=none] (-.25,.5)--(.375,0)--(-.5,-.5);
+ \else
+  \path[emr/body,fill=none] (.5,.5)--(-.375,0)--(.25,-.5);
+ \fi}
+\def\emr@make@adaptation{%
+ \emr@begin{1}{1}{adaptation}\emr@para{\emr@id}\emr@adaptmark\emr@end}
+\def\emr@make@iadaptation{\emr@control\emr@adaptmark\emr@end}
+
+% Couplings have n branch pictograms and a common port on the first.
+% Fill all bodies, then re-stroke the outline of each overlap.
+\def\emr@make@coupling{\emr@stack{square}{.666667}{.666667}{plant}}
+\def\emr@make@multi{\emr@stack{circle}{0}{.666667}{plant}}
+\def\emr@make@icoupling{\emr@inversetrue\emr@stack{para}{.25}{.666667}{control}}
+\def\emr@stack#1#2#3#4{%
+ \ifnum\emr@n<2 \PackageError{emr}{Use at least two branches}{}\fi
+ \emr@begin{1+#2}{1+(\emr@n-1)*#3}{#4}
+ \foreach \i in {1,...,\emr@n}{
+  \begin{scope}[shift={({#2*(mod(\i-1,2)-.5)},{#3*((\emr@n+1)/2-\i)})}]
+   \coordinate (\emr@id-\i) at (0,0);
+   \csname emr@#1\endcsname{\emr@id-\i}
+   \ifnum\i=1 \csname emr@#1\endcsname{\emr@id}\fi
+   \coordinate (\emr@id-\i-top) at (0,.5);
+   \coordinate (\emr@id-\i-bottom) at (0,-.5);
+  \end{scope}}
+ \tikzset{emr/body/.append style={fill=none}}
+ \foreach \i in {1,...,\emr@n}{
+  \begin{scope}[shift={(\emr@id-\i)}]
+    \csname emr@#1\endcsname{\emr@id-\i}
+    % Skip hidden slots so an input stays on its own control branch.
+    \ifemr@inverse
+     \ifodd\i
+      \ifnum\i<\emr@n
+       \emr@reserve{\emr@id-\i-rb}%
+       \coordinate (\emr@id-\i-right) at (\emr@id-\i-rm);
+       \ifnum\i=1
+        \emr@reserve{\emr@id-rb}%
+        \coordinate (\emr@id-right) at (\emr@id-rm);
+       \fi
+      \fi
+      \ifnum\i>1 \emr@reserve{\emr@id-\i-rt}\fi
+     \else
+      \emr@reserve{\emr@id-\i-lt}%
+      \ifnum\i<\emr@n
+       \emr@reserve{\emr@id-\i-lb}%
+       \coordinate (\emr@id-\i-left) at (\emr@id-\i-lm);
+      \fi
+     \fi
+    \fi
+    % In a square stack a neighbouring square can cover a port (Fig. 6).
+    \ifdim #2pt>.5pt
+     \ifodd\i
+      \ifnum\i<\emr@n \coordinate (\emr@id-\i-rb) at (1.166667,-.25);\fi
+      \ifnum\i>1 \coordinate (\emr@id-\i-rt) at (1.166667,.25);\fi
+     \else
+      \coordinate (\emr@id-\i-lt) at (-1.166667,.25);
+      \ifnum\i<\emr@n \coordinate (\emr@id-\i-lb) at (-1.166667,-.25);\fi
+     \fi
+    \fi
+  \end{scope}}
+ \coordinate (\emr@id-top) at (\emr@id-1-top);
+ \coordinate (\emr@id-bottom) at (\emr@id-\emr@n-bottom);
+ \ifemr@inverse\else\emr@branchends{\emr@id}{\emr@id-1}{\emr@id-\emr@n}\fi
+ \emr@end}
+\def\emr@make@switch{\emr@bank{.5}{0}{plant}}
+\def\emr@make@iswitch{\emr@inversetrue\emr@bank{.75}{.25}{control}}
+\def\emr@bank#1#2#3{%
+ \ifnum\emr@n<1 \PackageError{emr}{Use at least one branch}{}\fi
+ \emr@begin{2*#1+#2*\emr@n}{\emr@n}{#3}
+ \begin{scope}[xshift=-.5*\emr@width]
+ \ifemr@inverse
+  \begin{scope}[shift={({.5+#2*(\emr@n-1)/2},0)}]\emr@para{\emr@id}\end{scope}
+ \else
+  \path[emr/body] (0,-.5) rectangle (.5,.5);
+  \begin{scope}[shift={(.25,0)}]\emr@symmetric{\emr@id}{.25}{.25}\end{scope}
+ \fi
+ \foreach \i in {1,...,\emr@n}{
+  \begin{scope}[shift={({1.5*#1+#2*(\emr@n-\i+.5)},{(\emr@n+1)/2-\i})}]
+   \coordinate (\emr@id-\i) at (0,0);
+   \ifemr@inverse\emr@para{\emr@id-\i}
+   \else\path[emr/body] (-.25,-.5) rectangle (.25,.5);
+     \emr@symmetric{\emr@id-\i}{.25}{.25}%
+     \emr@verticalports{\emr@id-\i}{.125}{.5}\fi
+   \node[emr/text,inner sep=0pt] at (0,0) {\ifemr@inverse\number\numexpr\emr@n+1-\i\relax\else\i\fi};
+  \end{scope}}
+ \end{scope}
+ \coordinate (\emr@id-top) at ([yshift=.5*\emr@yunit]\emr@id-1);
+ \coordinate (\emr@id-bottom) at ([yshift=-.5*\emr@yunit]\emr@id-\emr@n);
+ \ifemr@inverse\else\emr@branchends{\emr@id}{\emr@id-1}{\emr@id-\emr@n}\fi
+ \emr@end}
+
+\NewDocumentCommand\EMRlegend{O{} m m m}{%
+ \begingroup
+ \pgfkeys{/emr/block/.cd,span=3,raise=0pt,#1}%
+ \pgfmathsetlengthmacro\emr@half{.5*(\emr@span)*\emr@a}
+ \def\emr@lift{.85}\protected@edef\emr@check{#4}%
+ \ifx\emr@check\@empty\def\emr@lift{.10}\fi
+ \draw[emr/legend] ([xshift=-\emr@half,yshift={.50\emr@a+\emr@lift*\emr@c+\emr@raise}]#2.north)
+  -- node[emr/text,above,align=center]{\strut #3} node[emr/text,below]{#4} ++({2*\emr@half},0);
+ \endgroup\@ifnextchar;{\@gobble}{}}
+% Connections. Intermediate paths (via, back via) can contain TikZ waypoints.
+\newif\ifemr@fan
+\newif\ifemr@turn
+\newif\ifemr@rise
+\pgfkeys{/emr/link/.is family,/emr/link,
+ fan/.is if=emr@fan,fan/.default=true,turn up/.is if=emr@turn,turn up/.default=true,
+ turn right/.is if=emr@rise,turn right/.default=true,
+ tap pos/.store in=\emr@tpos,back tap pos/.store in=\emr@btpos,
+ via/.store in=\emr@via,back via/.store in=\emr@back,
+ pos/.store in=\emr@pos,back pos/.store in=\emr@bpos,
+ label/.store in=\emr@label,back label/.store in=\emr@blabel,
+ style/.store in=\emr@style,from/.store in=\emr@from,to/.store in=\emr@to,
+ tap/.store in=\emr@tap,back tap/.store in=\emr@btap,
+ action/.store in=\emr@action,reaction/.store in=\emr@reaction}
+\def\emr@link#1{%
+ \pgfkeys{/emr/link/.cd,fan=false,turn up=false,turn right=false,via={},back via={},pos=.5,back pos=.5,tap pos=.5,back tap pos=.5,
+ label=above,back label=below,style={},from=r,to=l,tap={},back tap={},
+ action={},reaction={},#1}%
+ \tikzset{emr/extra/.style/.expand once=\emr@style,
+  emr/front/.style/.expand once=\emr@label,emr/back/.style/.expand once=\emr@blabel}}
+\def\emr@line#1#2#3#4#5#6#7#8#9{%
+ \ifx#4\@empty\def\emr@route{--}\else\let\emr@route#4\fi
+ \draw[#1,emr/extra] (#2) \emr@route (#3)
+    node[emr/link text,pos=#5,#6]{#7}
+    \ifx#8\@empty\else coordinate[pos=#9] (#8)\fi;
+}
+\NewDocumentCommand\EMRpower{O{} m m m m}{%
+ \begingroup\emr@link{#1}%
+ \ifx\emr@action\@empty\def\emr@action{emr/power}\fi
+ \ifx\emr@reaction\@empty\def\emr@reaction{emr/power}\fi
+ \tikzset{emr/a/.style/.expand once=\emr@action,emr/r/.style/.expand once=\emr@reaction}
+ \ifemr@rise
+  \coordinate (emr@out) at (#2-top-left);
+  \coordinate (emr@in) at (#2-top-right);
+  \coordinate (emr@bendA) at (emr@out |- #3-lt);
+  \coordinate (emr@bendB) at (emr@in |- #3-lb);
+  \draw[emr/a,emr/extra] (emr@out) -- ([yshift=-.99\emr@a]emr@bendA)
+    -- ([xshift=.99\emr@a]emr@bendA) -- (#3-lt)
+    node[emr/link text,pos=\emr@pos,emr/front]{#4}
+    \ifx\emr@tap\@empty\else coordinate[pos=\emr@tpos] (\emr@tap)\fi;
+  \draw[emr/r,emr/extra] (#3-lb) -- ([xshift=.7\emr@a]emr@bendB)
+    node[emr/link text,pos=\emr@bpos,emr/back]{#5}
+    \ifx\emr@btap\@empty\else coordinate[pos=\emr@btpos] (\emr@btap)\fi
+    -- ([yshift=-.7\emr@a]emr@bendB) -- (emr@in);
+ \else
+ \ifemr@turn
+  % Use paired ports on the resized target's bottom boundary.
+  \coordinate (emr@in) at (#3-bottom-left);
+  \coordinate (emr@out) at (#3-bottom-right);
+  \coordinate (emr@bendA) at (emr@in |- #2-rt);
+  \coordinate (emr@bendB) at (emr@out |- #2-rb);
+  \draw[emr/a,emr/extra] (#2-rt) -- ([xshift=-.4\emr@a]emr@bendA)
+   node[emr/link text,pos=\emr@pos,emr/front]{#4}
+   \ifx\emr@tap\@empty\else coordinate[pos=\emr@tpos] (\emr@tap)\fi
+   -- ([yshift=.4\emr@a]emr@bendA) -- (emr@in);
+  \draw[emr/r,emr/extra] (emr@out) -- ([yshift=.69\emr@a]emr@bendB)
+    -- ([xshift=-.69\emr@a]emr@bendB) -- (#2-rb)
+    node[emr/link text,pos=\emr@bpos,emr/back]{#5}
+    \ifx\emr@btap\@empty\else coordinate[pos=\emr@btpos] (\emr@btap)\fi;
+ \else
+ \ifemr@fan
+  % Fan out on the left. Keep labels on the parallel runs at the right.
+  \path let \p1=(#2-\emr@from t),\p2=(#2-\emr@from b)
+    in coordinate (emr@p) at ({max(\x1,\x2)+.35\emr@a},0);
+  \coordinate (emr@q) at ([xshift=.85\emr@a]emr@p);
+  \def\emr@via{-- (emr@p |- #2-\emr@from t) -- (emr@q |- #3-\emr@to t) --}
+  \def\emr@back{-- (emr@q |- #3-\emr@to b) -- (emr@p |- #2-\emr@from b) --}
+  \emr@line{emr/r}{#3-\emr@to b}{#2-\emr@from b}\emr@back\emr@bpos{emr/back}{}\@empty\emr@btpos
+  \path (#3-\emr@to b) -- (emr@q |- #3-\emr@to b)
+    node[emr/link text,pos=\emr@bpos,emr/back]{#5}
+    \ifx\emr@btap\@empty\else coordinate[pos=\emr@btpos] (\emr@btap)\fi;
+ \else
+  \emr@line{emr/r}{#3-\emr@to b}{#2-\emr@from b}\emr@back\emr@bpos{emr/back}{#5}\emr@btap\emr@btpos
+ \fi
+ \emr@line{emr/a}{#2-\emr@from t}{#3-\emr@to t}\emr@via\emr@pos{emr/front}{#4}\emr@tap\emr@tpos
+ \fi\fi
+ \endgroup\@ifnextchar;{\@gobble}{}}
+% Explicit input ports also reserve their position for subsequent links.
+% Picture identifiers isolate allocations even when block names are reused.
+\def\emr@tryport#1{%
+ \ifx\emr@target\@empty
+  \ifcsname emr@used@\emr@sidekey{\emr@prefix#1}\endcsname\else
+   \edef\emr@target{\emr@prefix#1}%
+  \fi
+ \fi}
+\def\emr@input#1{%
+ \ifcsname emr@auto@\emr@sidekey{#1}\endcsname
+  \edef\emr@prefix{\csname emr@auto@\emr@sidekey{#1}\endcsname}%
+  \let\emr@target\@empty
+  \emr@tryport{b}\emr@tryport{m}\emr@tryport{t}%
+  \ifx\emr@target\@empty
+   \PackageError{emr}{No free side port on #1}{Use another side or an explicit port.}%
+   \def\emr@target{#1}%
+  \fi
+ \else
+  \def\emr@target{#1}%
+ \fi
+ \emr@reserve{\emr@target}}
+\def\emr@signal#1#2#3#4#5{%
+ \begingroup\emr@link{#2}%
+ \emr@input{#4}%
+ \emr@line{emr/#1}{#3}{\emr@target}\emr@via\emr@pos{emr/front}{#5}\emr@tap\emr@tpos
+ \endgroup\@ifnextchar;{\@gobble}{}}
+\NewDocumentCommand\EMRsignal{O{} m m m}{\emr@signal{signal}{#1}{#2}{#3}{#4}}
+\NewDocumentCommand\EMRtuning{O{} m m m}{\emr@signal{tuning}{#1}{#2}{#3}{#4}}
+\NewDocumentCommand\EMRcriterion{O{} m m m}{\emr@signal{criterion}{#1}{#2}{#3}{#4}}
+\NewDocumentCommand\EMRsensor{O{} m}{%
+ % Promote a named tap to a transparent node. TikZ intersects outgoing
+ % paths with its outline while the measured wire stays at the center.
+ \begingroup
+ \begin{pgfonlayer}{\emr@layer}%
+ \tikzset{emr/oval/.style={ellipse,draw=black,fill=none,line width=.5\emr@b,
+   inner sep=0pt,outer sep=0pt,minimum width=.25\emr@a,minimum height=.5\emr@a,#1}}
+ \ifcsname pgf@sh@ns@\tikz@pp@name{#2}\endcsname
+   \node[emr/oval] at (#2.center) (#2) {};
+ \else
+   \node[emr/oval] at (#2) {};
+ \fi
+ \end{pgfonlayer}%
+ \endgroup\@ifnextchar;{\@gobble}{}}
+\NewDocumentCommand\EMRgroup{O{above} m m m}{%
+ \draw[emr/legend] (#2) -- node[emr/text,midway,#1]{#4} (#3);
+ \@ifnextchar;{\@gobble}{}}
+\endinput

@@ -1,0 +1,29 @@
+{
+  "spacing": "small",
+  "blocks": {
+    "dc": {"type": "source", "label": "DC"},
+    "ch": {"type": "conversion", "label": "Chopper"},
+    "L": {"type": "accumulation", "label": "Inductor"},
+    "C": {"type": "accumulation", "label": "Capacitor"},
+    "load": {"type": "source", "label": "Load"},
+    "inv": {"type": "inversion", "under": "ch"},
+    "ci": {"type": "controller", "under": "L"},
+    "cv": {"type": "controller", "under": "C"},
+    "ems": {"type": "strategy", "label": "Strategy", "under": "cv"}
+  },
+  "power": [
+    {"from": "dc", "to": "ch", "action": "$u_d$", "reaction": "$i_d$", "tap": "ud", "tap_pos": 0.75},
+    {"from": "ch", "to": "L", "action": "$u_h$", "reaction": "$i_L$"},
+    {"from": "L", "to": "C", "action": "$i_L$", "reaction": "$u_C$", "tap": "il"},
+    {"from": "C", "to": "load", "action": "$u_C$", "reaction": "$i_o$", "tap": "uc"}
+  ],
+  "signals": [
+    {"from": "inv.top", "to": "ch.bottom", "kind": "tuning", "label": "$d$"},
+    {"from": "ci.left", "to": "inv.right", "label": "$u_{h,\\mathrm{ref}}$"},
+    {"from": "cv.left", "to": "ci.right", "label": "$i_{L,\\mathrm{ref}}$"},
+    {"from": "ems.right", "to": "cv.right", "kind": "criterion", "label": "$u_{C,\\mathrm{ref}}$"},
+    {"from": "ud", "to": "inv.left", "label": "$u_d$", "label_side": "left"},
+    {"from": "il", "to": "ci.right", "label": "$i_L$"},
+    {"from": "uc", "to": "cv.right", "label": "$u_C$"}
+  ]
+}

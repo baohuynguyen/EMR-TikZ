@@ -1,0 +1,64 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+% Adapted from B.-H. Nguyen, dissertation, Fig. 2.9, printed page 45.
+% Local variables follow the thesis conventions; lengths are in cm.
+\begin{emrpicture}[a=7.5mm,b=.85pt,c=9pt]
+  \EMRsource (sc) at (0,.25) {SCs};
+  \EMRaccumulation[span=1.65] (L) at (2.4,.25) {Inductor};
+  \EMRconversion[span=2] (ch) at (4.4,.25) {Chopper};
+  \EMRcoupling[span=2.5,raise=17mm] (bus) at (6.65,0) {Parallel connection};
+  \EMRsource (bat) at (9.15,-.25) {Batteries};
+  \EMRtransducer[span=2] (drive) at (11.35,2.1) {Electrical\\drive};
+  \EMRconversion[span=2] (gear) at (13.55,2.1) {Mech.\\trans.};
+  \EMRaccumulation[span=1.6] (body) at (15.65,2.1) {Chassis};
+  \EMRsource (env) at (18,2.1) {Env.};
+
+  % Power interactions along the two horizontal chains and the rising branch.
+  \EMRpower[tap=u,tap pos=.72,back tap=i,back tap pos=.56,
+    pos=.26,back pos=.80]{sc}{L}{$u_\mathrm{SC}$}{$i_\mathrm{SC}$};
+  \EMRpower{L}{ch}{$i_\mathrm{SC}$}{$u_\mathrm{ch}$};
+  \EMRpower[back tap=ub,back tap pos=.21,back pos=.70]{ch}{bus-1}{$i_\mathrm{ch\,sc}$}{$u_\mathrm{bat}$};
+  \EMRpower{bus-2}{bat}{$i_\mathrm{bat}$}{$u_\mathrm{bat}$};
+  \EMRpower[turn right,back tap=it,back tap pos=.14,pos=.68,back pos=.4]
+    {bus}{drive}{$u_\mathrm{bat}$}{$i_\mathrm{trac}$};
+  \EMRpower{drive}{gear}{$T_\mathrm{EM}$}{$\Omega_\mathrm{EM}$};
+  \EMRpower{gear}{body}{$F_\mathrm{trac}$}{$v_\mathrm{veh}$};
+  \EMRpower[tap=v,tap pos=.54,pos=.20,back tap=f,back tap pos=.78,back pos=.20]
+    {body}{env}{$v_\mathrm{veh}$}{$F_\mathrm{res}$};
+
+  % Current control and energy management.
+  \EMRcontroller (ci) at (2.4,-2.25);
+  \EMRinversion (inv) at (4.4,-2.25);
+  \EMRinversion (ic) at (4.4,-4.1);
+  \EMRinvcoupling (dist) at (6.65,-3.85);
+  \EMRstrategy[length=3.6] (ems) at (9,-5.65);
+  \foreach \p in {u,i,ub,it,v,f}{\EMRsensor{\p};}
+  \EMRsignal[label=below]{ci-right}{inv-left}{$u_{\mathrm{ch\,sc\,ref}}$};
+  \EMRtuning[tap=m,tap pos=.3,label=left,pos=.74]{inv-top}{ch-bottom}{$m_\mathrm{ch\,sc}$};
+  \EMRsensor[rotate=90]{m};
+  \EMRsignal[style=emr/optional,via={|-}]{ub}{inv-right}{};
+  \EMRsignal[style=emr/optional,via={-- ++(.7,0) |- ([yshift=3mm]ic-top) --}]{m}{ic-top}{};
+  \EMRsignal[style=emr/optional,via={|-}]{it}{dist-1-right}{};
+  \EMRsignal[label=below]{dist-2-left}{ic-right}{$i_{\mathrm{ch\,sc\,ref}}$};
+  \EMRsignal[via={-- (u |- ic-left) |-},pos=.25,label=left]{ic-left}{ci-left}{$i_{\mathrm{SC\,ref}}$};
+  \EMRsignal[via={|-}]{i}{ci-left}{};
+  \EMRsignal[via={|-},style=emr/optional]{u}{ci-left}{};
+  \EMRcriterion[via={|-},label=right,pos=.26]{ems-top}{dist-2-right}{$i_{\mathrm{bat\,ref}}$};
+
+  % Speed control and inversion of the mechanical transmission.
+  \EMRcontroller (cv) at (15.65,-2.25);
+  \EMRinversion (ig) at (13.55,-2.25);
+  \coordinate (vr) at (env |- cv-right);
+  \EMRsignal[label=below]{vr}{cv-right}{$v_{\mathrm{veh\,ref}}$};
+  \EMRsignal[via={|-}]{v}{cv-right}{};
+  \EMRsignal[style=emr/optional,via={|-}]{f}{cv-right}{};
+  \EMRsignal[label=below]{cv-left}{ig-right}{$F_{\mathrm{trac\,ref}}$};
+  \EMRtuning[via={-|},pos=.24,label=below]{ig-left}{drive-bottom}{$T_{\mathrm{EM\,ref}}$};
+
+  \EMRgroup[right,align=left]{-1.3,3.5}{-1.3,-.58}{Model\\representation};
+  \EMRgroup[right,align=left]{-1.3,-1.04}{-1.3,-4.67}{Local\\control\\scheme};
+  \EMRgroup[right,align=left]{-1.3,-4.93}{-1.3,-6.25}{Supervisory\\layer};
+\end{emrpicture}
+\end{document}

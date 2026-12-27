@@ -1,0 +1,328 @@
+% Build from the latex directory using XeLaTeX after compiling the examples.
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=21mm,top=19mm,bottom=18mm]{geometry}
+\usepackage{fontspec,graphicx,fancyvrb,xcolor}
+\IfFontExistsTF{Arial}{\setmainfont{Arial}}{\setmainfont{TeX Gyre Heros}}
+\IfFontExistsTF{Consolas}{\setmonofont{Consolas}}{\setmonofont{Latin Modern Mono}}
+\definecolor{ink}{HTML}{183349}
+\definecolor{accent}{HTML}{086960}
+\definecolor{rulecolor}{HTML}{ADCAC7}
+\pagestyle{empty}
+\setlength\parindent{0pt}
+\setlength\parskip{5pt}
+\raggedright
+\linespread{1.11}
+\newcommand{\pagehead}[2]{%
+ {\small\bfseries\color{accent}EMR FOR TIKZ\hfill #1\quad / \quad 0.3.1}\par
+ {\color{rulecolor}\rule{\linewidth}{.7pt}}\par\vspace{3mm}
+ {\fontsize{23}{26}\selectfont\bfseries\color{ink}#2\par}\vspace{2mm}}
+\newcommand{\topic}[1]{\par\vspace{2.5mm}{\large\bfseries\color{accent}#1\par}}
+\newcommand{\fig}[2]{\par\medskip\centerline{\includegraphics[width=#1\linewidth]{#2}}\medskip}
+\newcommand{\cmd}[1]{\texttt{\textbackslash #1}}
+\newcommand{\foot}[1]{\par\vfill{\color{rulecolor}\rule{\linewidth}{.65pt}}\par
+ {\small\color{ink}#1\hfill\thepage}\par}
+\DefineVerbatimEnvironment{Code}{Verbatim}{fontsize=\small,frame=leftline,
+ framesep=3mm,xleftmargin=2mm,rulecolor=\color{accent},formatcom=\color{ink}}
+\begin{document}
+\color{ink}
+\pagehead{GETTING STARTED}{Draw your first EMR diagram}
+Place \texttt{emr.sty} beside the main LaTeX file. Load \cmd{usepackage\{emr\}} in the preamble. For a first test, compile \texttt{main.tex} with pdfLaTeX from the \texttt{latex} directory. It selects the RC circuit shown below.
+\fig{.73}{examples/RC-circuit.pdf}
+\topic{From four elements to three power pairs}
+\begin{Code}
+\begin{emrpicture}[gap=14mm]
+  \EMRsource (src) {DC};
+  \EMRconversion[span=2.4] (r) [right=of src] {Resistor};
+  \EMRaccumulation[span=2.4] (cap) [right=of r] {Capacitor};
+  \EMRsource (load) [right=of cap] {Load};
+
+  \EMRpower{src}{r}{$u_s$}{$i_R$};
+  \EMRpower{r}{cap}{$i_R$}{$u_C$};
+  \EMRpower{cap}{load}{$u_C$}{$i_o$};
+\end{emrpicture}
+\end{Code}
+The resistor computes $i_R=(u_s-u_C)/R$. The capacitor integrates the current difference, $C\,du_C/dt=i_R-i_o$. The upper arrow carries the first variable from left to right. The lower arrow carries the second variable back.
+\topic{Place a block}
+Give each block a unique identifier in parentheses. Put block options before the identifier and placement options after it. End each declaration with a semicolon. A block without placement starts at the origin.
+\begin{Code}
+\EMRconversion[eq={(1)}] (ch) at (3,0) {Chopper};
+\EMRaccumulation (L) [right=16mm of ch] {Inductor};
+\EMRcontroller (ctrl) [below=18mm of L];
+\end{Code}
+\topic{Use the figure in a paper}
+Copy the \texttt{emrpicture} environment into a figure, or include the compiled vector PDF with \cmd{includegraphics}. For a standalone PDF, copy an example and compile it from the root. The examples use a Times-compatible font. The package inherits the paper's roman font.
+\foot{Source file \quad examples/RC-circuit.tex}
+\newpage
+\pagehead{REFERENCE}{Elements and commands}
+Each row compares available drawing commands. The violet column uses the power command with the option \texttt{model}. The first row groups the source and the strategy for reference only.
+\fig{.68}{tests/All-EMR-pictograms.pdf}
+\topic{Read the symbols}
+The slash identifies accumulation. The opposite diagonal identifies its feedback controller. Both conversion types use the same direct inversion. A model exchanges signals through open arrowheads. A strategy supplies a criterion to the local control.
+\foot{Graphical conventions \quad A. Bouscayrol, L2EP, Graphical rules of EMR, 2014, V2}
+\newpage
+\pagehead{CONFIGURATION}{Set geometry, captions and ports}
+\begin{Code}
+\EMRset{a=7mm,b=1pt,c=10pt,gap=14mm}
+\end{Code}
+Use \cmd{EMRset} to set defaults. Options on \texttt{emrpicture} apply only to that drawing. Coordinates without units are in centimetres by default. Changing $a$ leaves explicit coordinates unchanged.
+\topic{Dimensions}
+\textbf{a} sets the base size. A source measures $2a$ by $a$, a storage element $a/2$ by $a$, and a converter $a$ by $a$. The power arrows are separated by $a/2$.
+
+\textbf{b} sets the stroke width of power elements and arrows. Signal lines and control borders use $b/2$. The arrowheads follow the line width.
+
+\textbf{c} sets the label size. Use \verb|font=\sffamily| to change the text family. Use \texttt{gap} for the default edge-to-edge spacing in relative placement. Its default is $a$.
+\topic{Names, equations and special elements}
+\begin{Code}
+\EMRconversion[span=2.6,raise=2mm,eq={(3)}] (q) {Chopper};
+\EMRtransducer[model,eq={(4)}] (obs) at (3,0);
+\EMRamplifier[direction=left,symbol={$k$}] (adapt) at (6,0);
+\EMRstrategy[length=4] (ems) at (3,-2) {Strategy};
+\end{Code}
+The last argument of a source or strategy goes inside the symbol. Keep it short. Other names appear above a dashed double arrow. Its width is \texttt{span} times $a$ and its additional vertical offset is \texttt{raise}. Use \verb|\\| for a line break in a legend. With no name, an equation appears above a power element or model and below an inversion. Strategy length defaults to $3a$.
+\topic{Connection points}
+Use \texttt{q-left}, \texttt{q-right}, \texttt{q-top} or \texttt{q-bottom}. On control and strategy parallelograms, successive inputs to the same side fill the visible ports from bottom to top. Declare the reference first. Side outputs and TikZ coordinates use the lowest visible port.
+
+For fixed positions use \texttt{q-lb}, \texttt{q-lm}, \texttt{q-lt} on the left and \texttt{q-rb}, \texttt{q-rm}, \texttt{q-rt} on the right. The middle ports apply to parallelograms only. Standard TikZ anchors such as \texttt{q.north} describe the bounding box.
+
+Use \verb|\EMRlegend[span=4]{q}{Name}{(3)};| to add a separate legend. To label a horizontal or vertical group, give two TikZ coordinates without parentheses.
+\begin{Code}
+\EMRgroup[above]{0,2}{6,2}{Traction subsystem};
+\EMRgroup[right,align=left]{-1,1}{-1,-2}{Local\\control};
+\end{Code}
+\foot{Port coordinates are available immediately after each block declaration.}
+\newpage
+\pagehead{CUSTOM LAYOUT}{Adjust individual blocks}
+\fig{.94}{examples/Custom-layout.pdf}
+\topic{Choose dimensions}
+\begin{Code}
+\EMRsource[width=24mm] (dc) at (0,0) {DC};
+\EMRconversion[scale=1.2] (ch) [right=of dc];
+\EMRcontroller[width=10mm,height=12mm] (ci) [below=of ch];
+\end{Code}
+Use \texttt{scale} to resize a symbol proportionally. Set \texttt{width} or
+\texttt{height} to override either scaled dimension. Dimensions refer to
+the symbol's bounding box, including all branches of a coupling or switch.
+Labels and stroke widths remain independent of the local symbol size.
+Uniform scaling preserves standard EMR proportions.
+\topic{Place and adjust freely}
+\begin{Code}
+\EMRconversion (q) at (3,0) [xshift=1mm];
+\EMRaccumulation (L) [right=16mm of q,yshift=2mm];
+\EMRinversion (inv) [at={(q |- ci)},xshift=1mm];
+\end{Code}
+Relative placement uses the actual symbol dimensions. Absolute positions,
+relative positions and manual offsets may be combined. The toolbox updates
+power and signal ports, including automatic control input allocation, with the
+geometry. Use \texttt{via} and \texttt{back via} to route links when ports
+are at different heights or when a custom path is preferred.
+\foot{Source file \quad examples/Custom-layout.tex}
+\newpage
+\pagehead{HIL SYSTEMS}{Power adaptation and complex routing}
+\fig{1}{examples/Figure-3-28.pdf}
+\small Adapted from B.-H. Nguyen, doctoral dissertation, Figure 3.28, p. 105.\normalsize
+\topic{Power adaptation}
+\begin{Code}
+\EMRadaptation (adapt) at (0,0);
+\EMRinvadaptation[direction=left] (iadapt) [below=of adapt];
+\end{Code}
+The adaptation symbol represents the power scaling between the reduced-scale
+hardware and the full-scale simulated system. Its inversion uses the usual
+control color. Both commands support the standard block options.
+\topic{Complex diagrams}
+The example combines standard EMR blocks, power pairs, signals and sensor
+commands with native TikZ coordinates and junctions. Use explicit routes to
+control bus crossings and feedback paths. The \texttt{emr/link text} TikZ
+style controls link labels independently of block captions.
+\foot{Source file \quad examples/Figure-3-28.tex}
+\newpage
+\pagehead{CONNECTIONS}{Measure a variable and close a loop}
+\fig{.94}{examples/DC-DC-converter.pdf}
+The buck converter uses an inner current loop and an outer voltage loop. The chopper inversion uses the input voltage to calculate the duty ratio.
+\topic{Separate the label from the sensor}
+\begin{Code}
+\EMRpower[tap=il,tap pos=.22,pos=.68,back pos=.32]
+         {L}{C}{$i_L$}{$u_C$};
+\EMRsensor{il};
+\EMRsignal[label=below]{cv-left}{ci-right}{$i_{L,\mathrm{ref}}$};
+\EMRsignal[via={|-},pos=.28,label=right]{il}{ci-right}{$i_L$};
+\EMRtuning[label=left]{inv-top}{ch-bottom}{$d$};
+\end{Code}
+Use \texttt{pos} and \texttt{back pos} to place labels along their arrows. Both default to 0.5. In \texttt{emrpicture}, elements and sensor outlines sit above power and signal paths, regardless of drawing order.
+
+Set \texttt{tap pos} or \texttt{back tap pos} to position a named tap. Draw the sensor before connecting its signal. Use the bare tap name so the signal starts at the ellipse boundary. The measured wire passes through the center. On a vertical wire use \verb|\EMRsensor[rotate=90]{m};|.
+\topic{Select a signal and a route}
+\begin{Code}
+\EMRsignal[style=emr/optional,via={|-}]{ub}{inv-right}{};
+\EMRcriterion[label=right]{ems-top}{speed-bottom}{$v_\mathrm{ref}$};
+\end{Code}
+Signals are black, tuning inputs red, and strategy criteria blue. Use \verb+|-+ for a vertical run followed by a horizontal run, and \verb+-|+ for the opposite order. On an orthogonal route, position 0.5 is the bend. Use \texttt{label=below} to move a label below a horizontal run.
+
+For a custom power pair, set \texttt{via} and \texttt{back via} independently. Supply the TikZ path between the two endpoints, such as \verb|via={-- ++(1,0) --}|. Labels and taps follow the final segment of a custom polyline. Native TikZ paths can use \texttt{emr/power} and \texttt{emr/signal}.
+\foot{Source file \quad examples/DC-DC-converter.tex}
+\newpage
+\pagehead{MULTIPLE BRANCHES}{Connect a battery and a supercapacitor}
+\fig{1}{examples/Battery-SC-EV.pdf}
+\small Adapted from B.-H. Nguyen, doctoral dissertation, Fig. 2.9, p. 45. \normalsize
+\topic{Choose a branch}
+\begin{Code}
+\EMRcoupling[branches=2] (bus) at (6.65,0);
+\EMRpower{ch}{bus-1}{$i_\mathrm{ch\,sc}$}{$u_\mathrm{bat}$};
+\EMRpower{bus-2}{bat}{$i_\mathrm{bat}$}{$u_\mathrm{bat}$};
+\EMRpower[turn right,back tap=it,back tap pos=.14]
+         {bus}{drive}{$u_\mathrm{bat}$}{$i_\mathrm{trac}$};
+\end{Code}
+For $m$ connected elements use \texttt{branches} equal to $m-1$ for a coupling. The default is two. A switch uses one numbered output per branch. Branch identifiers always run from top to bottom, including on an inverse switch whose printed numbers run in reverse.
+\topic{Route a pair}
+Use \texttt{fan} for two or more branches spreading toward the right. Use \texttt{turn up} from a right edge to a bottom edge and \texttt{turn right} from a top edge to a left edge. Leave space for the bends and the labels. Select one routing mode per pair.
+
+See \texttt{Battery-SC-traction.tex} for a lower branch and \texttt{Coupling-elements.tex} for current sharing.
+\topic{Before publication}
+Inspect labels and routes at publication size. Check causality and control equations independently.
+\foot{Source file \quad examples/Battery-SC-EV.tex}
+\newpage
+\pagehead{LUALATEX}{Let Lua place the elements}
+Upload \texttt{EMR-Overleaf.zip} as a project. Select LuaLaTeX and recompile
+\texttt{main.tex}. Edit \texttt{auto/Buck.tex} to change the diagram.
+The layout runs inside LuaLaTeX on every compile. No Python installation
+or shell access is required.
+\topic{Describe the power chain and its control}
+\begin{Code}
+\begin{emrauto}[spacing=small]
+  \EMRsource (dc) {DC};
+  \EMRconversion (ch) {Chopper};
+  \EMRaccumulation (L) {Inductor};
+  \EMRsource (load) {Load};
+  \EMRpower{dc}{ch}{$u_d$}{$i_d$};
+  \EMRpower{ch}{L}{$u_h$}{$i_L$};
+  \EMRpower[tap=il]{L}{load}{$i_L$}{$u_o$};
+  \EMRinversion (inv) [inverse of=ch];
+  \EMRcontroller (ci) [inverse of=L];
+  \EMRtuning{inv-top}{ch-bottom}{$d$};
+  \EMRsignal{ci-left}{inv-right}{$u_{h,\mathrm{ref}}$};
+  \EMRsignal{il}{ci-right}{$i_L$};
+\end{emrauto}
+\end{Code}
+Each power pair places its second element farther right. Declare only one
+pair per interaction. A named tap creates its sensor automatically. Use
+\texttt{inverse of} to align a control block and \texttt{under} to add another
+row. Feedback signals can run in either direction.
+\topic{Adjust a drawing}
+\begin{Code}
+\EMRsource[width=22mm] (dc) at (0,0) {DC};
+\EMRconversion (ch) [xshift=3mm] {Chopper};
+\EMRcontroller (ci) [inverse of=L,yshift=-2mm];
+\end{Code}
+Replace the corresponding declarations above. Select \texttt{spacing=small}
+(default), \texttt{medium} or \texttt{large}. The default gaps are 12\,mm
+between columns, 12\,mm between branches and 8\,mm between rows.
+Override any preset with \texttt{gap}, \texttt{branch gap} or \texttt{row gap}.
+\topic{Use the package in a paper}
+Keep \texttt{emr.sty} and \texttt{emr-layout.lua} beside the main document
+and load \cmd{usepackage\{emr\}}. Use an acyclic power graph. Check the
+routes and labels after compilation. For arbitrary TikZ commands, use
+\texttt{emrpicture} in the same document.
+\foot{Examples \quad auto/Buck.tex, auto/Parallel.tex, auto/ManualOffsets.tex}
+\newpage
+\pagehead{AUTOMATIC LAYOUT}{Route a strategy reference}
+\fig{.75}{auto.pdf}
+The strategy occupies its own row below the local controllers. The reference
+$u_{C,\mathrm{ref}}$ enters the voltage controller at its lower right input.
+The measurement $u_C$ enters above it. The horizontal reference segment
+aligns with the current and voltage references to its left.
+\topic{Choose the ports}
+\begin{Code}
+\EMRstrategy (ems) [under=cv] {Strategy};
+\EMRcriterion{ems-right}{cv-right}{$u_{C,\mathrm{ref}}$};
+\EMRsignal{uc}{cv-right}{$u_C$};
+\end{Code}
+The two right ports route the criterion around the blocks. Use
+\verb|\EMRcriterion{ems-top}{cv-bottom}{$r$};| instead for a straight
+upward connection between vertically aligned blocks.
+\topic{Fit the figure to a paper}
+\begin{center}
+\begin{tabular}{lrrr}
+\textbf{Preset} & \textbf{Columns} & \textbf{Rows} & \textbf{Branches} \\
+\hline
+\texttt{small} & 12\,mm & 8\,mm & 12\,mm \\
+\texttt{medium} & 16\,mm & 13\,mm & 14\,mm \\
+\texttt{large} & 21\,mm & 19\,mm & 16\,mm
+\end{tabular}
+\end{center}
+The presets preserve font and symbol sizes. The layout reserves extra
+space for outgoing fan routes and shortens adjacent caption arrows.
+Use \verb|[spacing=small,row gap=10mm]| to increase vertical clearance
+while keeping the compact columns. Check long labels at the final print size.
+\foot{Full-size comparison \quad documentation/Spacing.pdf}
+\newpage
+\pagehead{MANUAL EDITING}{Finish an automatic drawing by hand}
+\topic{Try the editable buck converter}
+In \texttt{main.tex} on Overleaf or \texttt{auto.tex} locally, keep one input active.
+\begin{Code}
+% \input{auto/Buck.tex}
+\input{manual/Buck.tex}
+\end{Code}
+In \texttt{manual/Buck.tex}, change the strategy center from
+\texttt{(58mm,-32mm)} to \texttt{(55mm,-32mm)} to move it 3\,mm left.
+\begin{Code}
+\EMRstrategy (ems) at (55mm,-32mm) {Strategy};
+\end{Code}
+Named ports follow the element. Edit coordinates in \texttt{via} to move fixed bends.
+You can add TikZ paths and annotations inside \texttt{emrpicture}.
+\topic{Save your own layout}
+Add the export option to your existing diagram and compile with LuaLaTeX.
+\begin{Code}
+\begin{emrauto}[spacing=small,export=Drive-v1]
+  % Keep your element and connection declarations here.
+\end{emrauto}
+\end{Code}
+The PDF still shows the automatic diagram. The compiler writes
+\texttt{Drive-v1.tex} in its output directory. The file contains a complete
+\texttt{emrpicture} with fixed coordinates, connections, labels and sensors.
+An existing file is preserved. Choose a fresh name for a new snapshot.
+\topic{Keep the source on Overleaf}
+Open \textbf{Logs and output files} and scroll to \textbf{Other logs and files}.
+Download the generated files and upload \texttt{Drive-v1.tex} into the
+\texttt{manual} folder of your project. Save the copy before clearing the cache.
+\topic{Insert the picture in a paper}
+Replace the automatic diagram with the saved input. Keep \cmd{usepackage\{emr\}}
+and any custom label definitions in the preamble.
+\begin{Code}
+\begin{figure}
+  \centering
+  \input{manual/Drive-v1.tex}
+  \caption{Drive control using EMR.}
+\end{figure}
+\end{Code}
+Manual pictures can use pdfLaTeX if the document's fonts and packages permit it.
+\foot{Editable examples \quad manual/Buck.tex, manual/Parallel.tex, manual/ManualOffsets.tex}
+\newpage
+\pagehead{LUALATEX}{Override one automatic placement}
+\fig{.84}{documentation/Relative-placement.pdf}
+\topic{Move the strategy into the control row}
+In \texttt{emrauto}, replace the strategy declaration and the corresponding
+criterion in the buck converter. The other elements retain their automatic
+placements. Declare the reference before the voltage measurement.
+\begin{Code}
+\EMRstrategy[width=18mm] (ems) [right=9mm of cv] {Strategy};
+\EMRcriterion{ems-left}{cv-right}{$u_{C,\mathrm{ref}}$};
+\end{Code}
+The left output of the strategy faces the lower right input of the voltage
+controller. The 9\,mm gap centers the strategy under the load in this example.
+Use \texttt{right=of cv} to follow the current horizontal gap instead.
+\topic{Choose a direction}
+\begin{Code}
+\EMRstrategy (ems) [right=of cv] {Strategy};
+\EMRinversion (inv) [left=12mm of ci];
+\EMRcontroller (ci) [below=of L,xshift=2mm];
+\EMRconversion (ch) [above=10mm of inv];
+\end{Code}
+Left and right use \texttt{gap}. Above and below use \texttt{row gap}.
+Each distance is measured between the edges of the resized layout boxes.
+Offsets apply last. When the anchor moves, its dependent elements follow.
+\topic{Mix relative and automatic placement}
+Use one placement rule per element. A direction replaces \texttt{under},
+\texttt{inverse of} or \texttt{at}. Keep power pairs directed from left to
+right. You can refer to elements declared later, provided the placement
+rules do not form a cycle. Export stores the resolved coordinates.
+\foot{Source file \quad auto/BuckInline.tex}
+\end{document}

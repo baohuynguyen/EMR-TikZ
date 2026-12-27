@@ -1,0 +1,26 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+% Parallel connection. The upper branch uses the first pictogram.
+\begin{emrpicture}[a=9mm,c=9pt]
+  \EMRcoupling (bus) at (0,0);
+  \EMRsource (dc) [left=20mm of bus-1] {DC};
+  \EMRconversion (a) at (3.8,1);
+  \EMRconversion (b) at (3.8,-1);
+  \EMRpower{dc}{bus}{$u_b$}{$i_b$};
+  \EMRpower[fan]{bus-1}{a}{$u_b$}{$i_1$};
+  \EMRpower[fan]{bus-2}{b}{$u_b$}{$i_2$};
+
+  \EMRinvcoupling (split) at (0,-3.4);
+  \EMRinversion (ia) at (3.8,-2.65);
+  \EMRinversion (ib) at (3.8,-4.15);
+  % i1_ref = k * ib_ref, i2_ref = (1-k) * ib_ref.
+  \EMRsignal[via={-- ++(.9,0) -- ++(.225,.225) --}]{split-1-right}{ia-left}{$i_{1,\mathrm{ref}}$};
+  \EMRsignal[via={-- ++(.9,0) -- ++(.45,-.45) --}]{split-2-right}{ib-left}{$i_{2,\mathrm{ref}}$};
+  \coordinate (request) at (dc |- split-1-left);
+  \EMRsignal{request}{split-1-left}{$i_{b,\mathrm{ref}}$};
+  \EMRstrategy (ems) [below=12mm of split-bottom];
+  \EMRcriterion[label=right]{ems-top}{split-bottom}{$k$};
+\end{emrpicture}
+\end{document}

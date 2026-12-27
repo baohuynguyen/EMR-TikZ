@@ -1,0 +1,32 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{mathptmx}
+\usepackage{emr}
+\begin{document}
+% Lumped drive: ideal torque tracking, gear reduction, wheel and chassis.
+\begin{emrpicture}[a=7mm,b=.85pt,c=9pt,gap=17mm]
+  \EMRsource (bat) {Bat.};
+  \EMRtransducer (drv) [right=of bat] {Drive};
+  \EMRconversion (gear) [right=of drv] {Gearbox};
+  \EMRtransducer (wh) [right=of gear] {Wheel};
+  \EMRaccumulation (car) [right=of wh] {Chassis};
+  \EMRsource (env) [right=of car] {Env.};
+  \EMRpower{bat}{drv}{$u_b$}{$i_b$};
+  \EMRpower{drv}{gear}{$T_m$}{$\Omega_m$};
+  \EMRpower{gear}{wh}{$T_w$}{$\Omega_w$};
+  \EMRpower{wh}{car}{$F_t$}{$v$};
+  \EMRpower[tap=s,tap pos=.24,pos=.69,back pos=.31]{car}{env}{$v$}{$F_r$};
+
+  \EMRcontroller (speed) [below=17mm of car];
+  \EMRinversion (wheel) [below=17mm of wh];
+  \EMRinversion (ratio) [below=17mm of gear];
+  \EMRsensor{s};
+  \EMRsignal[via={|-},label=right,pos=.26]{s}{speed-right}{$v$};
+  \EMRsignal[label=below]{speed-left}{wheel-right}{$F_{t,\mathrm{ref}}$};
+  \EMRsignal[label=below]{wheel-left}{ratio-right}{$T_{w,\mathrm{ref}}$};
+  \EMRtuning[via={-|},pos=.25,label=below]{ratio-left}{drv-bottom}{$T_{m,\mathrm{ref}}$};
+  \EMRstrategy (ems) [below=14mm of speed];
+  \EMRcriterion[label=right]{ems-top}{speed-bottom}{$v_{\mathrm{ref}}$};
+  \coordinate (request) at (gear |- ems-left);
+  \EMRsignal{request}{ems-left}{Driver request};
+\end{emrpicture}
+\end{document}

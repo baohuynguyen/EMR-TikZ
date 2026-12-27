@@ -1,0 +1,17 @@
+% Editable EMR picture. Load emr.sty in the main document.
+\begin{emrpicture}[a=8mm]
+ % Elements
+ \EMRsource[width=22mm] (bat) at (0mm,0mm) {Battery};
+ \EMRtransducer (drive) at (31mm,0mm) {Drive};
+ \EMRconversion (gear) at (59mm,0mm) {Gearbox};
+ \EMRsource (load) at (87mm,0mm) {Load};
+ \EMRinversion[width=10mm] (inv) at (57mm,-21mm);
+ \EMRstrategy[width=29mm] (strategy) at (57mm,-42mm) {Supervisor};
+ % Power pairs
+ \EMRpower{bat}{drive}{$u_b$}{$i_b$};
+ \EMRpower{drive}{gear}{$T_m$}{$\Omega _m$};
+ \EMRpower{gear}{load}{$T_g$}{$\Omega _g$};
+ % Signals and references
+ \EMRtuning[label=below,pos=.25,via={-|}]{inv-left}{drive-bottom}{$T_{m,\mathrm {ref}}$};
+ \EMRcriterion[label=right]{strategy-top}{inv-bottom}{$T_{g,\mathrm {ref}}$};
+\end{emrpicture}
