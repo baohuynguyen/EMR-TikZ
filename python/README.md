@@ -154,3 +154,12 @@ TikZ files. The geometry check covers block bodies only. Long labels, dense
 feedback paths, merging branches and obstacles can still require manual
 adjustment. For a complex HIL diagram, use the generated TeX as a starting
 point and refine the routes in TikZ.
+
+## License
+
+The original software and documentation in this project are distributed under
+the [MIT License](../LICENSE). Copyright (c) 2026 Bao-Huy Nguyen.
+
+The license does not grant rights to third-party reference material or other
+third-party content. The toolbox imposes no additional licensing requirements
+on diagrams independently created by users with the toolbox.

@@ -29,3 +29,12 @@ python python/emr_layout.py python/MyDiagram.tex
 The LaTeX toolbox works independently of Python. The Python layout engine
 uses only the standard library. Optional PDF generation reads `latex/emr.sty`
 and writes all drawing outputs and compilation intermediates under `python/`.
+
+## License
+
+The original software and documentation in this project are distributed under
+the [MIT License](LICENSE). Copyright (c) 2026 Bao-Huy Nguyen.
+
+The license does not grant rights to third-party reference material or other
+third-party content. The toolbox imposes no additional licensing requirements
+on diagrams independently created by users with the toolbox.

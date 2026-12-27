@@ -2,6 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $files = [ordered]@{
+    'LICENSE' = '../LICENSE'
     'main.tex' = 'auto.tex'
     'emr.sty' = 'emr.sty'
     'emr-layout.lua' = 'emr-layout.lua'

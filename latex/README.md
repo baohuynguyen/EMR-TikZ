@@ -117,3 +117,12 @@ For manual placement on Overleaf, keep `emr.sty`, `main.tex` and `examples/` tog
 The author chooses the model, causality and labels. Both placement modes use the same TikZ symbols and ports. Check long labels, routing and signal semantics before publication.
 
 Graphical conventions follow A. Bouscayrol, *Graphical rules of EMR*, L2EP, University of Lille 1, 2014, V2. The two battery/SC examples adapt the supplied HiL drawing (page 8) and B.-H. Nguyen's dissertation (Fig. 2.9, printed page 45). The reference documents are excluded from the repository and are not required for compilation.
+
+## License
+
+The original software and documentation in this project are distributed under
+the [MIT License](../LICENSE). Copyright (c) 2026 Bao-Huy Nguyen.
+
+The license does not grant rights to third-party reference material or other
+third-party content. The toolbox imposes no additional licensing requirements
+on diagrams independently created by users with the toolbox.

@@ -193,3 +193,12 @@ crossings visually, especially at merging branches. Adjust offsets and
 routes as needed. Use only EMR declarations inside `emrauto`. For native
 TikZ paths or additional TikZ positioning keys, use a separate `emrpicture` in the same
 document. Manual pictures continue to work with pdfLaTeX without Lua.
+
+## License
+
+The original software and documentation in this project are distributed under
+the MIT License (see the LICENSE file in the repository or distribution root). Copyright (c) 2026 Bao-Huy Nguyen.
+
+The license does not grant rights to third-party reference material or other
+third-party content. The toolbox imposes no additional licensing requirements
+on diagrams independently created by users with the toolbox.
